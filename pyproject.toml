@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vesuvius-wraps"
+version = "1.0.0"
+description = "Which wrap is every papyrus line on? Consistent wrap numbers, whole sheets and spiral-fit inputs for Herculaneum scrolls, from the surface prediction alone."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "numba",
+    "torch",
+    "opencv-python-headless",
+    "tifffile",
+    "urllib3",
+    "vc-delta3d==0.3.2",
+    "numcodecs",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+vesuvius-wraps = "vesuvius_wraps.cli:main"
+
+[tool.setuptools]
+packages = ["vesuvius_wraps"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
