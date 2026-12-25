@@ -140,6 +140,7 @@ downloaded:
 | region | patches | with the graphics card | without it |
 |---|---|---|---|
 | PHerc. 139, 1,024 slices | 0.95 million | 2 minutes | 29 minutes |
+| Scroll 1 (PHerc. Paris 4), 3,072 slices | 6.5 million | 24 minutes | not measured |
 
 Only the global solution (step 4 below) uses the card, and it finds it by itself. The first run streams the prediction, which can take longer than the
 numbering.
