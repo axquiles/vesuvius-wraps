@@ -39,7 +39,7 @@ Slices 8192-9216 were looked at while the method was being fixed; the others wer
 part of it is crushed. Counting is safe across many wraps and goes wrong locally: where two sheets are glued, or the prediction has a hole, the
 number of the sheets around it is one off, and a long sheet that passes there changes number. That is what the last row shows.
 
-[`bench/paris4.py`](bench/paris4.py) makes the comparison of the next section, and the same numbers for any wrap file.
+[`bench/paris4.py`](bench/paris4.py) prints all the numbers of the next section, for any wrap file.
 
 ### Next to sheetwalk, and together with it
 
@@ -52,7 +52,7 @@ places of slices 8192-11264:
 | any two points of a hand-counted group (6,509 pairs) | 94.4% | 93.5% | +0.9 (-1.5 to +3.2) |
 | neighbouring wraps (735 pairs) | 93.1% | 93.3% | -0.3 (-2.3 to +1.7) |
 | points marked along one sheet, on the main wrap of their sheet (3,335 points) | 93.8% | 94.8% | -1.0 (-3.6 to +1.3) |
-| points on 700 hand-traced patches, on the main wrap of their patch (25,124 points) | 88.1% | **91.6%** | -3.5 (-4.5 to -2.5) |
+| points on 700 hand-traced patches, on the main wrap of their patch (25,231 points) | 87.1% | **91.9%** | -4.8 (-5.9 to -3.9) |
 | all those points: how many have a number | **97% to 99%** | 92% to 94% | |
 
 In brackets, 90% intervals over groups, sheets and patches. The two count equally well. sheetwalk keeps a large piece of sheet on one number more often;
