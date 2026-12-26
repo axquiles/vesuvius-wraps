@@ -1,4 +1,4 @@
-"""Command line: vesuvius-wraps {axis,number,check,sheets,export,draw}."""
+"""Command line: vesuvius-wraps {axis,number,join,check,sheets,export,draw}."""
 from __future__ import annotations
 
 import argparse
@@ -51,6 +51,13 @@ def main(argv=None):
     q.add_argument("--sense", type=int, choices=(-1, 1), help="how the number changes when the angle passes +180 degrees (default: measured)")
     q.add_argument("--threshold", type=int, default=0, help="a voxel is papyrus when it is above this value")
     q.add_argument("--processes", type=int, default=6)
+    q = s.add_parser("join", help="solve this count and others of the same scroll together")
+    q.add_argument("wraps")
+    q.add_argument("others", nargs="+", help="winding_inference stores (the team's winding model, sheetwalk, this program's export), or other wraps.npz")
+    q.add_argument("-o", "--out", default="joined.npz")
+    q.add_argument("--scale", type=float, default=1.0, help="multiplies the coordinates of the other counts, when they were made at another resolution")
+    q.add_argument("--weight", type=float, default=0.5, help="what each of the others counts for, against what is seen in the surface prediction (default: 0.5)")
+    q.add_argument("--processes", type=int, default=6)
     q = s.add_parser("check", help="find where surfaces (tifxyz) move to another wrap")
     q.add_argument("wraps")
     q.add_argument("meshes", nargs="+", help="tifxyz folders, or folders full of them")
@@ -102,6 +109,11 @@ def main(argv=None):
         w = Wraps.compute(f, _axis(a, f), a.z, a.y, a.x, sense=a.sense, flat=a.flat, processes=a.processes, threshold=a.threshold)
         w.save(a.out)
         print(f"{a.out}: {len(w.K)} patches, wraps {w.wrap[w.main].min()} to {w.wrap[w.main].max()}")
+    elif a.do == "join":
+        from .join import join
+        w = join(Wraps.load(a.wraps), a.others, a.scale, a.weight, processes=a.processes)
+        w.save(a.out)
+        print(f"{a.out}: {w.main.sum()} patches with a number, wraps {w.wrap[w.main].min()} to {w.wrap[w.main].max()}")
     elif a.do == "check":
         from .check import check
         check(Wraps.load(a.wraps), a.meshes, a.out, processes=a.processes, mesh_scale=a.mesh_scale)

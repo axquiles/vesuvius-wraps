@@ -7,7 +7,7 @@ Every relation says something about the difference between the numbers of two pa
 
 Some relations are wrong (two sheets glued together, a line that ends, a loose fibre layer that looks like a sheet). We look for the
 numbers that violate the least total weight: least absolute deviations, solved by iteratively re-weighted least squares with conjugate
-gradients on the GPU (or CPU), then rounded and polished patch by patch.
+gradients on the GPU (or, without one, on all the cores of the processor: ``solve_cpu.py``), then rounded and polished patch by patch.
 
 The angle around the axis makes the number of a spiral jump by one: going round once along the same sheet, you arrive at the next wrap.
 The jump is placed at angle +-180 degrees (straight down in an xy slice), and its sign, the direction in which the scroll is wound, is
@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import numpy as np
 from numba import njit
+
+from . import solve_cpu
 
 SURE, LEAST = 3.5, 0.0025  # the winding direction is clear when the other one costs more by so many standard deviations, and by this share
                            # (the noise averages out with more slices; the bias of lines missing on one side of a crushed core does not)
@@ -111,7 +113,10 @@ def along_sheets(d: dict, vote, pull=0.01):
     T = lambda q, t=torch.float32: torch.as_tensor(np.ascontiguousarray(q), device=dev).to(t)
     a, b, N, n = d["ca"], d["cb"], d["normal"], len(vote)
     c = (N[a] * N[b]).sum(1)
-    I, J, w, s = T(a, torch.int32), T(b, torch.int32), T(contact_weight(d) * np.clip(np.abs(c) * 1.4 - 0.4, 0, 1)), T(np.where(c < 0, -1, 1))
+    w, s = contact_weight(d) * np.clip(np.abs(c) * 1.4 - 0.4, 0, 1), np.where(c < 0, -1, 1)
+    if dev == "cpu":
+        return solve_cpu.along_sheets(n, a, b, w, s, vote, pull)
+    I, J, w, s = T(a, torch.int32), T(b, torch.int32), T(w), T(s)
     add = lambda i, v: torch.zeros(n, device=dev).index_add_(0, i, v)
 
     def A(x):
@@ -124,6 +129,8 @@ def least_absolute(n, i, j, lo, hi, pref, w, rounds=range(30), x=None, log=lambd
     """Real-valued solution of the constraints with the least weighted absolute violation. ``rounds`` and ``x`` continue an earlier one."""
     import torch
     dev = _device()
+    if dev == "cpu":
+        return solve_cpu.least_absolute(n, i, j, lo, hi, pref, w, rounds, x, log)
     T = lambda q, t=torch.float32: torch.as_tensor(np.ascontiguousarray(q), device=dev).to(t)
     I, J, lo, hi, pref, w = T(i, torch.int32), T(j, torch.int32), T(lo), T(hi), T(pref), T(w)
     x = torch.zeros(n, device=dev) if x is None else T(x)
@@ -233,9 +240,10 @@ def _polish(n, start, rel, i, j, lo, hi, w, pref, sweeps):
     return changes
 
 
-def number(d: dict, sense: int | None = None, log=print):
+def number(d: dict, sense: int | None = None, log=print, more=None):
     """Solve a region. Returns ``wrap`` (int per patch, relative), ``confidence`` (share of its relations that hold, 0-1), ``main``
-    (patches of the largest connected piece; the others have no common origin) and ``sense``."""
+    (patches of the largest connected piece; the others have no common origin) and ``sense``. ``more``: relations from elsewhere, as
+    ``i, j, n[j] - n[i], weight`` (``join.py``)."""
     n = len(d["K"])
     x, first = None, 0
     if sense is None:
@@ -251,13 +259,16 @@ def number(d: dict, sense: int | None = None, log=print):
             sense = 1 if cost[1].sum() <= cost[-1].sum() else -1
             x, first = sol[sense], 12
             sure, flat = certainty(place, cost[sense], cost[-sense]), certainty(place, cost[0], cost[sense])
-            more = cost[-sense].sum() / max(cost[sense].sum(), 1e-9) - 1
-            log(f"  winding direction: {sense:+d} ({'CW' if sense > 0 else 'ACW'}); the other one costs {more:.2%} more, {sure:.1f} sigma")
+            dearer = cost[-sense].sum() / max(cost[sense].sum(), 1e-9) - 1
+            log(f"  winding direction: {sense:+d} ({'CW' if sense > 0 else 'ACW'}); the other one costs {dearer:.2%} more, {sure:.1f} sigma")
             if flat > SURE:
                 log(f"  WARNING: these sheets do not go round ({flat:.1f} sigma): it looks like a flat piece (--flat)")
-            elif sure < SURE or more < LEAST:
+            elif sure < SURE or dearer < LEAST:
                 log("  WARNING: the direction is not clear here (region too small, or crushed core): use more slices or give it by hand (--sense)")
     i, j, lo, hi, pref, w = constraints(d, sense)
+    if more is not None:
+        a, b, e, u = more
+        i, j, lo, hi, pref, w = (np.concatenate([p, q.astype(p.dtype)]) for p, q in zip((i, j, lo, hi, pref, w), (a, b, e, e, e, u)))
     p = _components(n, i, j)
     main = p == np.bincount(p).argmax()
     x = least_absolute(n, i, j, lo, hi, pref, w, range(first, 30), x, log)

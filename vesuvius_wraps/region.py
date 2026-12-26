@@ -181,8 +181,12 @@ class Wraps:
         d["bend"] = None if flat else bends(d)
         if axis is None:
             axis = beside(d, log=log) if flat else locate(d, depth, log)
-        d = orient(d, axis, depth, log)
-        wrap, confidence, main, sense = solve.number(d, sense, log)
+        return cls.solved(orient(d, axis, depth, log), axis, sense, volume, threshold, log)
+
+    @classmethod
+    def solved(cls, d, axis, sense, volume, threshold=0, log=print, more=None) -> "Wraps":
+        """The numbers of a region whose patches and relations are ready. ``more``: see ``solve.number``."""
+        wrap, confidence, main, sense = solve.number(d, sense, log, more)
         path = str(volume) if isinstance(volume, (str, os.PathLike)) else getattr(volume, "path", "")
         w = cls(K=d["K"], wrap=wrap.astype(np.int16), confidence=confidence, main=main, centre=d["centre"], size=d["size"], normal=d["normal"],
                 sense=int(sense), axis=axis, path=path, threshold=threshold)

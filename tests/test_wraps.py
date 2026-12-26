@@ -7,6 +7,7 @@ from synthetic import spiral, stack
 from vesuvius_wraps import Axis, Wraps, export, patches, tifxyz
 from vesuvius_wraps.axis import estimate
 from vesuvius_wraps.check import check
+from vesuvius_wraps.join import join
 from vesuvius_wraps.sheets import build
 from vesuvius_wraps.volume import ArrayVolume
 
@@ -133,3 +134,30 @@ def test_crossings_count_wraps_outwards(solved, tmp_path):
     export.point_collections(r, tmp_path / "relative_windings.json")
     c = json.loads((tmp_path / "relative_windings.json").read_text())["collections"]["1"]
     assert min(q["wind_a"] for q in c["points"].values()) == 1
+
+
+def test_join_corrects_both_counts(tmp_path):
+    """A whole turn is missing in the prediction, so this count says one wrap less from there outwards. The other one knows, but is a wrap off in a corner."""
+    vol, axis, truth = spiral()
+    p = np.argwhere(vol)
+    vol[tuple(p[truth(p) == 8].T)] = 0
+    w = Wraps.compute(ArrayVolume(vol), axis, processes=1, cache=None, log=quiet)
+    n = truth(w.centre)
+    in_corner = lambda p: (p[:, 1] < 300) & (p[:, 2] > 340)
+    corner = in_corner(w.centre)
+    other = Wraps(**{**w.__dict__, "wrap": (50 + n + corner).astype(np.int16), "main": np.ones(len(n), bool), "confidence": np.ones(len(n), np.float32)})
+    assert right(w, truth, w.main) < 0.8 and right(other, truth, other.main) < 0.9
+    for rays in (30, 200):  # however many rays it has
+        export.crossings(export.rays(other, rays, least_confidence=0, processes=1, log=quiet), tmp_path / "winding_inference")
+        if rays == 200:  # a number per crossing, as sheetwalk writes them: it starts elsewhere, counts the other way and its turn ends at -2 radians, not at 180 degrees
+            f = tmp_path / "winding_inference" / "part_0000"
+            o, d, first, t = (np.load(f / f"{q}.npy") for q in ("ray_origin_zyx", "ray_step_zyx", "crossing_offsets", "crossing_t"))
+            k = np.repeat(np.arange(len(o)), np.diff(first))
+            p = (o[k] + t[:, None] * d[k]).astype(float)
+            x, y = axis(p[:, 0])
+            m = truth(p) + in_corner(p) - w.sense * (np.arctan2(p[:, 2] - x, -(p[:, 1] - y)) > -2.0)
+            np.save(f / "crossing_winding.npy", (40 - m).astype(np.int16))
+        j = join(w, [tmp_path], processes=1, cache=None, log=quiet)
+        assert (j.K == w.K).all() and right(j, truth, j.main) > 0.97 and right(j, truth, corner & j.main) > 0.97
+    j = join(w, [other], processes=1, cache=None, log=quiet)
+    assert right(j, truth, j.main) > 0.97

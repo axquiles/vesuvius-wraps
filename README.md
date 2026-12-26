@@ -15,6 +15,7 @@ Right: the framed corner, with the numbers.*
 | `sheets` | one flattened tifxyz surface per wrap, ready for VC3D and for ink detection |
 | `export` | inputs for the [spiral fit](https://github.com/ScrollPrize/villa/tree/main/spiral-fitting): a `winding_inference` store, relative windings as VC3D point collections, the umbilicus and the winding direction |
 | `check` | the places where a traced surface (tifxyz: by hand, automatic, anybody's) moves to another sheet, and whether it is the surface or the numbering that is wrong |
+| `join` | one count out of several: what other programs say about the same scroll goes into the same global problem, and everything is solved again |
 | `draw` | slices like the one above |
 
 ## Results
@@ -55,8 +56,9 @@ places of slices 8192-11264:
 | points on 700 hand-traced patches, on the main wrap of their patch (25,231 points) | 87.1% | **91.9%** | -4.8 (-5.9 to -3.9) |
 | all those points: how many have a number | **97% to 99%** | 92% to 94% | |
 
-In brackets, 90% intervals over groups, sheets and patches. The two count equally well. sheetwalk keeps a large piece of sheet on one number more often;
-ours numbers more of the papyrus. Both were developed while looking at a part of this region (ours at 8192-9216, sheetwalk at 8448-11520).
+In brackets, 90% intervals over groups, sheets and patches. At the places that were counted by hand the two are equally good. sheetwalk keeps a large piece
+of sheet on one number more often; ours numbers more of the papyrus. Both were developed while looking at a part of this region (ours at 8192-9216,
+sheetwalk at 8448-11520).
 
 Two programs that work differently seldom make the same mistake, so the best answer is to ask both:
 
@@ -65,6 +67,35 @@ Two programs that work differently seldom make the same mistake, so the best ans
 | both programs say the same | 92.9% | **97.9%** (96.4 to 99.0) |
 | the same, and sheetwalk is at least 80% sure of both points | 90.0% | **98.8%** (97.7 to 99.7) |
 | they differ | 7.1% | ours 49.0%, sheetwalk 36.1% |
+
+`join` makes one count out of the two. Every ray of the other program that crosses two of our lines says how many wraps lie between them, and the
+neighbouring pieces that it puts on one wrap should have the same number here. All of that goes into the global problem (step 4 below) next to what is
+seen in the prediction, and everything is solved again. Where one of the two goes wrong, the other one and everything around the place outvote it. The
+same points again:
+
+| places where all three have a number | vesuvius-wraps | sheetwalk | **joined** |
+|---|---|---|---|
+| any two points of a hand-counted group (6,509 pairs) | 94.4% | 93.5% | **95.1%** |
+| neighbouring wraps (735 pairs) | 93.1% | 93.3% | **94.6%** |
+| points marked along one sheet, on the main wrap of their sheet (3,335 points) | 93.8% | 94.8% | **98.0%** |
+| points on 700 hand-traced patches, on the main wrap of their patch (25,231 points) | 87.1% | 91.9% | **93.0%** |
+| all those points: how many have a number | 97% to 99% | 92% to 94% | 97% to 99% |
+
+The gain is in following a sheet: along the marked sheets +4.2 points over ours (90% interval +2.1 to +6.5) and +3.2 over sheetwalk (+1.6 to +5.0),
+on the hand-traced patches +5.9 (+5.0 to +6.9) and +1.1 (+0.8 to +1.4). Between two hand-counted points the joined count is as good as ours
+(+0.7, -1.3 to +2.6) and a little better than sheetwalk (+1.5, +0.4 to +2.7). How much the other count weighs was chosen on slices 9216-10240.
+On the other 2,048 slices alone, the four rows are 94.5%, 93.8%, 97.8% and 93.6% joined, 94.6%, 92.8%, 93.2% and 87.4% ours, 92.7%, 92.6%, 94.1%
+and 92.8% sheetwalk.
+[`bench/paris4.py --sheetwalk --joined`](bench/paris4.py) prints all of this.
+
+The picture shows what those points hardly see. A hand-counted group is a line through many wraps, or a stretch of one sheet. On the way round the
+whole scroll the small mistakes of our count add up: with one single correspondence for a whole slice, 42%, 28% and 33% of our patches have the joined
+number (slices 8600, 9700 and 10700), and long stretches are one to four wraps away. Of what sheetwalk sees, 97%, 95% and 96% has it. So over long
+distances the joined count follows sheetwalk, and it numbers as much of the papyrus as ours.
+
+![A slice of PHerc. Paris 4: where each count, alone, differs from the joined one](docs/join.jpg)
+
+*Slice 8600 of PHerc. Paris 4: how far each count, alone, is from the joined one. Grey: the same number. sheetwalk is drawn where its rays cross a line.*
 
 ### As the first input of the spiral fit
 
@@ -162,7 +193,10 @@ vesuvius-wraps export wraps.npz spiral-inputs/
 # 4. write our own sheets, one per wrap
 vesuvius-wraps sheets wraps.npz sheets/ --wraps -21 -20 -19 -18
 
-# 5. look at it
+# 5. solve it together with another count of the same scroll, for instance the one that sheetwalk publishes
+vesuvius-wraps join wraps.npz path/to/sheetwalk/PHerc0139 -o joined.npz
+
+# 6. look at it
 vesuvius-wraps draw wraps.npz 5120 slice.png --side-by-side --level 2 --scale 0.25 --scan https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr
 ```
 
@@ -191,7 +225,8 @@ vesuvius-wraps draw wraps.npz 5120 slice.png --side-by-side --level 2 --scale 0.
 4. **One global problem.** Every relation is a constraint on the difference of two numbers. Many are wrong: sheets that are glued, layers
    that peel off, holes. A robust solution (least absolute violations, over millions of patches at once) lets the wrong ones lose against
    the many paths that go around them. This is what following a surface locally cannot do. Then the numbers are rounded and polished one
-   patch at a time. The confidence of a patch is the share of its relations that hold.
+   patch at a time. The confidence of a patch is the share of its relations that hold. `join` adds the relations of other counts here, with half
+   the weight of our own (`--weight`), whatever the number of their rays.
 5. **Winding direction.** Going once around the axis along a sheet, the count goes up by one, or down by one. The region is solved both
    ways: with the wrong sign every sheet that goes round arrives two wraps off, so many more relations break. The wrong one has to cost at
    least 0.25% more, and 3.5 times the noise of that difference (measured over blocks of 128 voxels). Otherwise the program says that the
@@ -205,7 +240,9 @@ vesuvius-wraps draw wraps.npz 5120 slice.png --side-by-side --level 2 --scale 0.
 ## Limits
 
 * **It sees what the prediction sees.** Where two sheets are glued for a long way, or many lines are missing, the number can be one off on one
-  side. The count is safest between near wraps and drifts with distance: see the table at the top. `confidence` marks the doubtful patches.
+  side. `confidence` marks the doubtful patches.
+* **Alone, it drifts on the way round.** Straight through the wraps the count is safe, but in a crushed scroll the numbers of two sides can be some wraps
+  apart: see the picture of `join`, which is what helps.
 * **Size of the region.** The longer the better: a sheet that is glued to its neighbour here is often free a few millimetres above. Give it 1,024
   slices or more, 3,000 if the scroll is crushed. The numbers of the first and last hundred slices rest on fewer relations.
 * **Winding direction in crushed scrolls.** Few sheets can be followed all the way round, so it may stay unclear. `--sense` gives it by hand.

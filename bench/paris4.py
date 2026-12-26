@@ -1,6 +1,6 @@
-"""How right are the numbers? A numbering of PHerc. Paris 4 against what people counted and marked by hand, alone or next to the published count of sheetwalk, at the same points.
+"""How right are the numbers? A numbering of PHerc. Paris 4 against what people counted and marked by hand, alone or next to the published count of sheetwalk and to the two solved together, at the same points.
 
-    python bench/paris4.py wraps.npz ANNOTATIONS [--patches FOLDER] [--sheetwalk PHercParis4] [--z 8192 11264]
+    python bench/paris4.py wraps.npz ANNOTATIONS [--patches FOLDER] [--sheetwalk PHercParis4] [--joined joined.npz] [--z 8192 11264]
 
 * wraps.npz: `vesuvius-wraps number --scroll PHercParis4 --z 8192 11264 -o wraps.npz`
 * ANNOTATIONS: a folder with relative_windings.json, abs_winding.json and same_windings.json of the spiral dataset of this scroll
@@ -8,6 +8,8 @@
 * --patches: the folder `verified_patches` of the same dataset, one tifxyz folder per patch
 * --sheetwalk: the folder `PHercParis4` of the count that sheetwalk publishes (PHercParis4-count.tar.xz in its release scrolls-1.1.0,
   https://github.com/musicowololo-source/sheetwalk)
+* --joined: `vesuvius-wraps join wraps.npz PHercParis4 -o joined.npz`
+* --z: more than one range can be given (8192 9216 10240 11264)
 
 Two questions. Of any two points of one hand-counted group: is the number of wraps between them exact? Of the points marked along one single
 sheet, and of 40 points on each of 700 patches traced by hand: how many have the number that most of them have? The ranges are 90% intervals over the groups, which are drawn again 4,000 times.
@@ -85,7 +87,21 @@ def apart(n, turn, i, j, sign, way):
     return np.round(sign * (n[j] - n[i] - way * ((turn[j] - turn[i] + 0.5) % 1 - 0.5))).astype(int)
 
 
-def counted(files, names, z0, z1, turn_of, other):
+def inside(z, ranges):
+    return np.logical_or.reduce([(z >= a) & (z < b) for a, b in ranges])
+
+
+def differences(r):
+    """The last one minus each of the others, with the 90% interval, from the same drawn groups."""
+    *first, last = r
+    t = "; difference" if len(first) == 1 else f"; {last} minus" if first else ""
+    for k in first:
+        q = np.subtract(r[k][1], r[last][1]) * (100 if len(first) == 1 else -100)
+        t += f"{'' if len(first) == 1 else ' ' + k} {q.mean():+.1f} ({np.percentile(q, 5):+.1f} to {np.percentile(q, 95):+.1f})" + ("," if k != first[-1] else "")
+    return t
+
+
+def counted(files, names, ranges, turn_of, other):
     P, G, V, g = [], [], [], 0
     for f in files:
         for c in json.loads(f.read_text())["collections"].values():
@@ -95,7 +111,7 @@ def counted(files, names, z0, z1, turn_of, other):
                 V.append(p["wind_a"])
             g += 1
     P, G, V = np.array(P, float), np.array(G), np.array(V, float)
-    s = (P[:, 0] >= z0) & (P[:, 0] < z1)
+    s = inside(P[:, 0], ranges)
     P, G, V = P[s], G[s], V[s]
     N, turn = {k: f.at(P) for k, f in names.items()}, turn_of(P)
     print(f"{len(P)} points counted by hand in {len(np.unique(G))} groups; with a number: " + ", ".join(f"{k} {np.isfinite(n).mean():.1%}" for k, n in N.items()))
@@ -114,14 +130,11 @@ def counted(files, names, z0, z1, turn_of, other):
     per = lambda s: np.bincount(W[s], minlength=len(groups)).astype(float)
     for title, s in (("any two points of a group", real == real), ("neighbouring wraps", abs(real) == 1), ("2 to 3 wraps", (abs(real) > 1) & (abs(real) < 4)), ("4 to 8", (abs(real) > 3) & (abs(real) < 9)), ("9 or more", abs(real) > 8)):
         r = {k: share(per(s & (d == real)), per(s), draws) for k, d in said.items()}
-        t = f"  {title}, {s.sum()} pairs: " + "; ".join(f"{k} {a}" for k, (a, _) in r.items())
-        if len(r) == 2:
-            q = np.subtract(*(b for _, b in r.values())) * 100
-            t += f"; difference {q.mean():+.1f} ({np.percentile(q, 5):+.1f} to {np.percentile(q, 95):+.1f})"
+        t = f"  {title}, {s.sum()} pairs: " + "; ".join(f"{k} {a}" for k, (a, _) in r.items()) + differences(r)
         print(t + ("; at most one off " + ", ".join(f"{k} {np.mean(abs(d - real)[s] <= 1):.1%}" for k, d in said.items()) if title.startswith("any") else ""))
     if other is None:
         return
-    a, b = said.values()
+    a, b = said["vesuvius-wraps"], said["sheetwalk"]
     sure = np.minimum(other.last[I], other.last[J]) >= 80
     for title, s in (("both say the same", a == b), ("the same, and sheetwalk is 80% sure of both points", (a == b) & sure), ("they differ", a != b)):
         print(f"  {title}: {s.mean():.1%} of the pairs; right there: " + "; ".join(f"{k} {share(per(s & (d == real)), per(s), draws)[0]}" for k, d in said.items()))
@@ -144,18 +157,14 @@ def same_sheet(what, P, G, k, turn, N, draws=4000):
             if best is None or hits.sum() > best[0].sum():
                 best = hits, total
         r[q] = share(*best, draws)
-    t = f"  on the wrap that most points of their sheet have, {int(best[1].sum())} points: " + "; ".join(f"{q} {a}" for q, (a, _) in r.items())
-    if len(r) == 2:
-        q = np.subtract(*(b for _, b in r.values())) * 100
-        t += f"; difference {q.mean():+.1f} ({np.percentile(q, 5):+.1f} to {np.percentile(q, 95):+.1f})"
-    print(t)
+    print(f"  on the wrap that most points of their sheet have, {int(best[1].sum())} points: " + "; ".join(f"{q} {a}" for q, (a, _) in r.items()) + differences(r))
 
 
-def marked(file, names, z0, z1, turn_of):
+def marked(file, names, ranges, turn_of):
     P, G, k = [], [], 0
     for c in json.loads(file.read_text())["collections"].values():
         p = np.array([q["p"][::-1] for q in c["points"].values()], float).reshape(-1, 3)
-        p = p[(p[:, 0] >= z0) & (p[:, 0] < z1)]
+        p = p[inside(p[:, 0], ranges)]
         if len(p) > 1:
             P.append(p)
             G.append(np.full(len(p), k))
@@ -188,20 +197,20 @@ def unwrap_grid(a, ok):
     return r
 
 
-def patches(folder, names, z0, z1, turn_of, how_many=700, points=40, least=200):
+def patches(folder, names, ranges, turn_of, how_many=700, points=40, least=200):
     import tifffile
     rng, P, G, T, k = np.random.default_rng(1), [], [], [], 0
     folders = sorted(f.parent for f in folder.rglob("x.tif"))
     for i in rng.permutation(len(folders)):
         g = np.stack([tifffile.imread(folders[i] / f"{c}.tif") for c in "zyx"], -1).astype(float)
         ok = (g > 0).all(-1)
-        inside = ok & (g[..., 0] >= z0) & (g[..., 0] < z1)
-        if inside.sum() < least:
+        here = ok & inside(g[..., 0], ranges)
+        if here.sum() < least:
             continue
         turn = np.zeros(ok.shape)
         turn[ok] = turn_of(g[ok])
         turn = unwrap_grid(turn, ok)
-        at = np.argwhere(inside & np.isfinite(turn))
+        at = np.argwhere(here & np.isfinite(turn))
         if len(at) < least:
             continue
         at = at[rng.permutation(len(at))[:points]]
@@ -221,17 +230,19 @@ def main():
     p.add_argument("annotations", type=Path)
     p.add_argument("--patches", type=Path)
     p.add_argument("--sheetwalk")
-    p.add_argument("--z", type=float, nargs=2)
+    p.add_argument("--joined")
+    p.add_argument("--z", type=float, nargs="+")
     a = p.parse_args()
     ours = Ours(a.wraps)
-    z0, z1 = a.z or (ours.w.box[0][0], ours.w.box[1][0])
-    other = Sheetwalk(a.sheetwalk, z0, z1) if a.sheetwalk else None
-    names = {"vesuvius-wraps": ours} | ({"sheetwalk": other} if other else {})
+    z = a.z or [ours.w.box[0][0], ours.w.box[1][0]]
+    ranges = list(zip(z[::2], z[1::2]))
+    other = Sheetwalk(a.sheetwalk, min(z), max(z)) if a.sheetwalk else None
+    names = {"vesuvius-wraps": ours} | ({"sheetwalk": other} if other else {}) | ({"joined": Ours(a.joined)} if a.joined else {})
     turn_of = lambda q: angle_of(q, ours.w.axis) / TURN % 1
-    counted([a.annotations / q for q in ("relative_windings.json", "abs_winding.json")], names, z0, z1, turn_of, other)
-    marked(a.annotations / "same_windings.json", names, z0, z1, turn_of)
+    counted([a.annotations / q for q in ("relative_windings.json", "abs_winding.json")], names, ranges, turn_of, other)
+    marked(a.annotations / "same_windings.json", names, ranges, turn_of)
     if a.patches:
-        patches(a.patches, names, z0, z1, turn_of)
+        patches(a.patches, names, ranges, turn_of)
 
 
 if __name__ == "__main__":
