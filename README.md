@@ -1,4 +1,6 @@
-# vesuvius-wraps
+# AxWraps
+
+*Called `vesuvius-wraps` until version 1.1.0. The old address and the old command still work.*
 
 **Which wrap is every papyrus line of a scroll on?** One consistent answer for the whole scroll, computed from the surface
 predictions that are already published, on a desktop PC. No training, no hand annotations, and nothing to look up in the scan
@@ -48,7 +50,7 @@ number of the sheets around it is one off, and a long sheet that passes there ch
 scrolls: 21, with a confidence at every point. Below, its published count of PHerc. Paris 4 (release scrolls-1.1.0) and ours, asked at the same
 places of slices 8192-11264:
 
-| places where both have a number | vesuvius-wraps | sheetwalk | difference |
+| places where both have a number | AxWraps | sheetwalk | difference |
 |---|---|---|---|
 | any two points of a hand-counted group (6,509 pairs) | 94.4% | 93.5% | +0.9 (-1.5 to +3.2) |
 | neighbouring wraps (735 pairs) | 93.1% | 93.3% | -0.3 (-2.3 to +1.7) |
@@ -73,7 +75,7 @@ neighbouring pieces that it puts on one wrap should have the same number here. A
 seen in the prediction, and everything is solved again. Where one of the two goes wrong, the other one and everything around the place outvote it. The
 same points again:
 
-| places where all three have a number | vesuvius-wraps | sheetwalk | **joined** |
+| places where all three have a number | AxWraps | sheetwalk | **joined** |
 |---|---|---|---|
 | any two points of a hand-counted group (6,509 pairs) | 94.4% | 93.5% | **95.1%** |
 | neighbouring wraps (735 pairs) | 93.1% | 93.3% | **94.6%** |
@@ -109,7 +111,7 @@ measured against the hand annotations that none of them was given:
 | `grad_mag`, the usual mode for a first fit | 44.0% (40.0 to 50.2) | 92.8% | 96.0% | 35.8% (9.9%) |
 | `grad_mag` and the published automatic fibres | 29.1% (26.6 to 32.4) | 82.4% | 72.4% | 38.7% (0.9%) |
 | the published `winding_inference` of the team's network | 49.9% (42.2 to 59.1) | 93.4% | 95.6% | 49.5% (20.2%) |
-| **`vesuvius-wraps export`**, numbered over 3,072 slices | **69.3%** (63.0 to 76.8) | **95.2%** | **97.3%** | 47.4% (12.6%) |
+| **`axwraps export`**, numbered over 3,072 slices | **69.3%** (63.0 to 76.8) | **95.2%** | **97.3%** | 47.4% (12.6%) |
 
 Share of exact answers; in brackets, 90% intervals over the 31 groups of annotations. Against the network: +19.3 points between any two points
 (+10.4 to +27.1), +1.9 between neighbours (+0.2 to +3.6), and -2.2 on the patches (-4.4 to +0.2), a tie. So the numbers count better over many
@@ -179,25 +181,25 @@ numbering.
 ## Quick start
 
 ```sh
-pip install git+https://github.com/axquiles/vesuvius-wraps        # Python 3.10+, tested on Linux
+pip install git+https://github.com/axquiles/AxWraps        # Python 3.10+, tested on Linux
 
 # 1. number a region: here 1024 slices of PHerc. 139
-vesuvius-wraps number --scroll PHerc0139 --z 4608 5632 -o wraps.npz
+axwraps number --scroll PHerc0139 --z 4608 5632 -o wraps.npz
 
 # 2. check surfaces against it: any tifxyz folder, or a folder full of them
-vesuvius-wraps check wraps.npz path/to/surfaces -o maps/
+axwraps check wraps.npz path/to/surfaces -o maps/
 
 # 3. write the inputs of the spiral fit
-vesuvius-wraps export wraps.npz spiral-inputs/
+axwraps export wraps.npz spiral-inputs/
 
 # 4. write our own sheets, one per wrap
-vesuvius-wraps sheets wraps.npz sheets/ --wraps -21 -20 -19 -18
+axwraps sheets wraps.npz sheets/ --wraps -21 -20 -19 -18
 
 # 5. solve it together with another count of the same scroll, for instance the one that sheetwalk publishes
-vesuvius-wraps join wraps.npz path/to/sheetwalk/PHerc0139 -o joined.npz
+axwraps join wraps.npz path/to/sheetwalk/PHerc0139 -o joined.npz
 
 # 6. look at it
-vesuvius-wraps draw wraps.npz 5120 slice.png --side-by-side --level 2 --scale 0.25 --scan https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr
+axwraps draw wraps.npz 5120 slice.png --side-by-side --level 2 --scale 0.25 --scan https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr
 ```
 
 * `--scroll` works today with the 36 scrolls of the open data bucket that have a published `surface-m7` prediction, and streams only what

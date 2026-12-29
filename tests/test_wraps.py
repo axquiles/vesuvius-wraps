@@ -4,12 +4,12 @@ import numpy as np
 import pytest
 from synthetic import spiral, stack
 
-from vesuvius_wraps import Axis, Wraps, export, patches, tifxyz
-from vesuvius_wraps.axis import estimate
-from vesuvius_wraps.check import check
-from vesuvius_wraps.join import join
-from vesuvius_wraps.sheets import build
-from vesuvius_wraps.volume import ArrayVolume
+from axwraps import Axis, Wraps, export, patches, tifxyz
+from axwraps.axis import estimate
+from axwraps.check import check
+from axwraps.join import join
+from axwraps.sheets import build
+from axwraps.volume import ArrayVolume
 
 quiet = lambda *_: None
 

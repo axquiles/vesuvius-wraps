@@ -2,13 +2,13 @@
 
     python bench/paris4.py wraps.npz ANNOTATIONS [--patches FOLDER] [--sheetwalk PHercParis4] [--joined joined.npz] [--z 8192 11264]
 
-* wraps.npz: `vesuvius-wraps number --scroll PHercParis4 --z 8192 11264 -o wraps.npz`
+* wraps.npz: `axwraps number --scroll PHercParis4 --z 8192 11264 -o wraps.npz`
 * ANNOTATIONS: a folder with relative_windings.json, abs_winding.json and same_windings.json of the spiral dataset of this scroll
   (https://dl.ash2txt.org/datasets/spiral_datasets/PHercParis4/)
 * --patches: the folder `verified_patches` of the same dataset, one tifxyz folder per patch
 * --sheetwalk: the folder `PHercParis4` of the count that sheetwalk publishes (PHercParis4-count.tar.xz in its release scrolls-1.1.0,
   https://github.com/musicowololo-source/sheetwalk)
-* --joined: `vesuvius-wraps join wraps.npz PHercParis4 -o joined.npz`
+* --joined: `axwraps join wraps.npz PHercParis4 -o joined.npz`
 * --z: more than one range can be given (8192 9216 10240 11264)
 
 Two questions. Of any two points of one hand-counted group: is the number of wraps between them exact? Of the points marked along one single
@@ -21,8 +21,8 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from vesuvius_wraps import Wraps
-from vesuvius_wraps.region import angle_of
+from axwraps import Wraps
+from axwraps.region import angle_of
 
 TURN = 2 * np.pi
 
@@ -134,7 +134,7 @@ def counted(files, names, ranges, turn_of, other):
         print(t + ("; at most one off " + ", ".join(f"{k} {np.mean(abs(d - real)[s] <= 1):.1%}" for k, d in said.items()) if title.startswith("any") else ""))
     if other is None:
         return
-    a, b = said["vesuvius-wraps"], said["sheetwalk"]
+    a, b = said["axwraps"], said["sheetwalk"]
     sure = np.minimum(other.last[I], other.last[J]) >= 80
     for title, s in (("both say the same", a == b), ("the same, and sheetwalk is 80% sure of both points", (a == b) & sure), ("they differ", a != b)):
         print(f"  {title}: {s.mean():.1%} of the pairs; right there: " + "; ".join(f"{k} {share(per(s & (d == real)), per(s), draws)[0]}" for k, d in said.items()))
@@ -237,7 +237,7 @@ def main():
     z = a.z or [ours.w.box[0][0], ours.w.box[1][0]]
     ranges = list(zip(z[::2], z[1::2]))
     other = Sheetwalk(a.sheetwalk, min(z), max(z)) if a.sheetwalk else None
-    names = {"vesuvius-wraps": ours} | ({"sheetwalk": other} if other else {}) | ({"joined": Ours(a.joined)} if a.joined else {})
+    names = {"axwraps": ours} | ({"sheetwalk": other} if other else {}) | ({"joined": Ours(a.joined)} if a.joined else {})
     turn_of = lambda q: angle_of(q, ours.w.axis) / TURN % 1
     counted([a.annotations / q for q in ("relative_windings.json", "abs_winding.json")], names, ranges, turn_of, other)
     marked(a.annotations / "same_windings.json", names, ranges, turn_of)

@@ -2,7 +2,7 @@
 
 Every program starts at its own number, counts inwards or outwards and has its own line where a turn ends. The other count can be
 
-* a ``winding_inference_crossings`` store: what the team's neural winding model, sheetwalk or ``vesuvius-wraps export`` write;
+* a ``winding_inference_crossings`` store: what the team's neural winding model, sheetwalk or ``axwraps export`` write;
 * another ``wraps.npz``, for instance made from another surface prediction of the same scan."""
 from __future__ import annotations
 

@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vesuvius-wraps"
-version = "1.1.0"
+name = "axwraps"
+version = "1.1.1"
 description = "Which wrap is every papyrus line on? Consistent wrap numbers, whole sheets and spiral-fit inputs for Herculaneum scrolls, from the surface prediction alone."
 readme = "README.md"
 license = { text = "MIT" }
@@ -25,10 +25,11 @@ dependencies = [
 test = ["pytest"]
 
 [project.scripts]
-vesuvius-wraps = "vesuvius_wraps.cli:main"
+axwraps = "axwraps.cli:main"
+vesuvius-wraps = "axwraps.cli:main"  # its name until 1.1.0
 
 [tool.setuptools]
-packages = ["vesuvius_wraps"]
+packages = ["axwraps"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "tests"]

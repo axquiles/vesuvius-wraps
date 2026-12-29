@@ -135,7 +135,7 @@ def rays(wraps, per_block=60, half=128, least_confidence=0.8, seed=0, processes=
     return out
 
 
-def crossings(rays, out, source="vesuvius-wraps"):
+def crossings(rays, out, source="axwraps"):
     """Write the rays as a ``winding_inference_crossings`` store, version 1."""
     out = Path(out)
     tmp = out.with_name(out.name + ".partial")

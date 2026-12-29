@@ -20,7 +20,8 @@ import numpy as np
 
 BUCKET = "https://vesuvius-challenge-open-data.s3.amazonaws.com"
 FAST = "-fast-q1-c64-v0.3.2.vcd3d.zarr"
-CACHE = Path(os.environ.get("VESUVIUS_WRAPS_CACHE", Path.home() / ".cache" / "vesuvius-wraps"))
+_BEFORE = Path.home() / ".cache" / "vesuvius-wraps"  # the name of this program until 1.1.0: what was downloaded then is still used
+CACHE = Path(os.environ.get("AXWRAPS_CACHE") or os.environ.get("VESUVIUS_WRAPS_CACHE") or (_BEFORE if _BEFORE.exists() else Path.home() / ".cache" / "axwraps"))
 
 
 def _http():

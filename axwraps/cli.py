@@ -1,4 +1,4 @@
-"""Command line: vesuvius-wraps {axis,number,join,check,sheets,export,draw}."""
+"""Command line: axwraps {axis,number,join,check,sheets,export,draw}."""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +34,7 @@ def _source(p):
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)  # progress is visible in log files too
-    p = argparse.ArgumentParser(prog="vesuvius-wraps", description="Which wrap is every papyrus line of a scroll on? One global, consistent answer.")
+    p = argparse.ArgumentParser(prog="axwraps", description="Which wrap is every papyrus line of a scroll on? One global, consistent answer.")
     s = p.add_subparsers(dest="do", required=True)
     q = s.add_parser("axis", help="print and save the scroll axis (published, or estimated)")
     _source(q)

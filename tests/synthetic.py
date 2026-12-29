@@ -1,7 +1,7 @@
 """Made-up scrolls with a known answer: a deformed spiral with holes, glued sheets and loose fragments, and a stack of wavy layers."""
 import numpy as np
 
-from vesuvius_wraps import Axis
+from axwraps import Axis
 
 
 def spiral(sense=1, shape=(256, 640, 640), pitch=13.0, r0=70.0, holes=60, glued=6, loose=12, seed=0):
