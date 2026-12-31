@@ -1,7 +1,7 @@
 # Walkthrough
 
 From nothing to papyrus laid flat. Everything here was typed as it stands, with the package installed by `pip`, on 512 slices of PHerc. 139: few enough
-that every step takes minutes on a desktop PC. For real work give it a thousand or more ([why](../README.md#limits)). No graphics card is needed before the last section.
+that every step takes minutes on a desktop PC. For real work give it a thousand or more ([why](usage.md#limits)). No graphics card is needed before the last section.
 
 ## All of it with one command
 
@@ -34,7 +34,7 @@ first/wraps.npz: the wrap of every line, for ``draw``, ``check``, ``join`` and `
 
 `--quick` takes the published surface prediction as it is, and leaves the networks out. Without it, and with a graphics card, the sheets are marked again first and the winding model is asked as well: that is what a crushed scroll needs, and it takes hours instead of minutes ([below](#6-a-crushed-scroll-whole)).
 
-For a piece that is no scroll but a stack of flat layers, add `--flat` ([PHerc. 1592](../README.md#flat-pieces)); if no surface prediction has been published for it, give the path or the URL of its scan instead of the name.
+For a piece that is no scroll but a stack of flat layers, add `--flat` ([PHerc. 1592](uses.md#flat-pieces)); if no surface prediction has been published for it, give the path or the URL of its scan instead of the name.
 
 It prints every command before it runs it. The rest of this page goes through them one by one, looks at what each leaves, and shows what else can be done with the numbers.
 

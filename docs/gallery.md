@@ -26,7 +26,7 @@ Of each of them the 6 cm that are most complete, all at one scale. In PHerc. MAN
 | PHerc. Paris 4 | `--z 13328 14448` | yes | 3 hours | 16.1 GB |
 | PHerc. 800 | `--z 11520 12544` | yes | | 12.7 GB |
 | PHerc. 139 (`--volume 20250728140407`) | `--z 4864 5376` | no | 12 minutes | |
-| PHerc. 1667, by the address of its scan (as in the [quick start](../README.md#quick-start)) | `--z 5040 5264` | yes | 25 minutes | 4.0 GB |
+| PHerc. 1667, by the address of its scan (as in the [installing and running](usage.md#quick-start)) | `--z 5040 5264` | yes | 25 minutes | 4.0 GB |
 | PHerc. 814 | `--z 9216 9472` | no | 17 minutes | 3.1 GB |
 | PHerc. 1451 | `--z 7424 7680` | no | 11 minutes | 2.9 GB |
 | PHerc. MANB | `--z 8960 9216` | no | 9 minutes | 3.1 GB |

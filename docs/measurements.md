@@ -47,7 +47,7 @@ programs count there is not a turn. It looks like a join: where two sheets of pa
 **The first two rows are not blind.** The settings of `--turns` were chosen on slices 1792-4608 of this scroll, looking at these fibres, and that it is not asked in the core, on all of it.
 Outside those slices 19.9% (16.8-23.6) of the points with a number are off in the first row and 24.3% of all; scrollturns 15.6% and 23.5%. 
 
-**The slice in the README** is slice 1440, with the 1,038 anchors that are at most 100 slices away, and for every program the one shift that is free for the whole scroll. On their turn are 84.2% of them with `--turns` and 37.0% without, 82.9% in scrollturns, 42.7% and
+**The slice in [results.md](results.md)** is slice 1440, with the 1,038 anchors that are at most 100 slices away, and for every program the one shift that is free for the whole scroll. On their turn are 84.2% of them with `--turns` and 37.0% without, 82.9% in scrollturns, 42.7% and
 27.1% in Forrest's two unwraps, 25.0% in sheetwalk. Of the 621 from winding 40 outwards: 89.5% and 10.0%, 87.1%, 20.3% and 0.3%, 9.0%. The first row is asked on its surfaces there, not on its numbers. It is one of the heights with the most anchors on the outer turns
 (638 at most, at slice 1500).
 
@@ -281,7 +281,7 @@ those alone, too.
 | of all points, on the wrap of their patch | 89.5% (88.8-90.1) | 91.2% (90.5-91.9) | 81.5% (80.7-82.3) | -1.7 (-2.4 to -1.1) |
 | 4,449 pairs of ATLAS-30K with the right difference | 82.2% (79.1-85.2) | 83.5% (80.4-86.5) | 78.3% (75.6-80.9) | -1.3 (-4.3 to +1.6) |
 
-So from the published prediction alone it is the better count on the patches. It takes two programs for that; ours gains about as much when it does the same (`join` with sheetwalk's count: 1.8 points on ten scrolls, in the README). Where the program starts from the scan, as `unroll` does, it is the other way round: the next table. How the patches of ATLAS-15k would judge that count cannot be asked, because `surface` learnt from them.
+So from the published prediction alone it is the better count on the patches. It takes two programs for that; ours gains about as much when it does the same (`join` with sheetwalk's count: 1.8 points on ten scrolls, in [uses.md](uses.md#join)). Where the program starts from the scan, as `unroll` does, it is the other way round: the next table. How the patches of ATLAS-15k would judge that count cannot be asked, because `surface` learnt from them.
 The strips that Forrest McDonald has published of all these scrolls came out in the same days, most of them on the new reconstructions of 23 December. They are not in these tables.
 
 ### Starting from the scan

@@ -1,0 +1,18 @@
+# Licence and credits
+
+MIT. All the code in this repository was written for it. What comes from others, and why it is here:
+
+* **Data.** Surface predictions and normals, scans, annotations and traced surfaces from the [Vesuvius Challenge open data](https://scrollprize.org/data) (CC BY-NC 4.0), to run the program and to measure it: among them the hand-counted wraps
+  of PHerc. Paris 4, the hand-drawn lines and fibres of PHerc. 139, 332 and 1451, and the sheets of PHerc. 1447 traced by Youssef Nader. The ATLAS-15k patches of Samir Lerognon (MIT) are used to measure, too. The pictures in `docs/` show those data and carry the same licence.
+* **Networks.** `surface` runs [`atlas-mini-h-3d-ink-prize`](https://huggingface.co/Qualzz20/atlas-mini-h-3d-ink-prize) by Samir Lerognon (MIT), which starts from the team's [DINOVOL](https://huggingface.co/scrollprize/g256_compassrope_qknorm_step_781000).
+  `number --turns` and `sheets --turns` run the team's [winding surface model v3](https://huggingface.co/scrollprize/winding_surface_model_v3). None of them is part of this repository: the program downloads the weights from Hugging Face (the pages of the team's two networks state no licence)
+  and puts them in code of its own.
+* **Ideas.** Two in 1.2.0 come from reading [scrollturns](https://github.com/NikhilGogu/scrollturns) by Nikhil Gogu: that the sheets of PHerc. 332 come apart when the scan is enlarged, and that two pieces should be joined only where many points agree.
+  scrollturns and Forrest McDonald's unwraps of 23 and 24 December ask the winding surface model with the scan enlarged one and a half times; that is why it was tried here again, after it had failed without enlarging.
+* **Another count, if you want it.** `join` reads what other programs have published for the same scroll ([sheetwalk](https://github.com/musicowololo-source/sheetwalk), scrollturns, [turncount](https://github.com/YKZidan/turncount)) and adds it to a count of this program. Nothing of theirs is used otherwise; in the tables they are there to compare with.
+
+Related work: the [spiral fit](https://arxiv.org/abs/2512.04927) by Paul Henderson and the Vesuvius Challenge team, whose input formats are used here; the team's [fibre winding pipeline](https://github.com/ScrollPrize/villa/pull/3097), which gives a winding to every traced fibre of PHerc. Paris 4; and the reports of repeated and missing sheets in the published wraps of PHerc. 139,
+ScrollPrize/villa [#1547](https://github.com/ScrollPrize/villa/issues/1547), [#3060](https://github.com/ScrollPrize/villa/issues/3060) and [#3076](https://github.com/ScrollPrize/villa/issues/3076). Several programs that number whole scrolls came
+out in the same weeks, independently of each other. They are worth a look, and worth asking for a second opinion: [sheetwalk](https://github.com/musicowololo-source/sheetwalk) (every winding of more than twenty scrolls as a flat surface with
+its confidence), [scrollturns](https://github.com/NikhilGogu/scrollturns), [lattice-unroll](https://github.com/mrwatts88/lattice-unroll), [winding-field](https://github.com/LimeGS/winding-field), [turncount](https://github.com/YKZidan/turncount),
+[SpiraFolia](https://github.com/saksham-loonker/SpiraFolia), [DETOUR](https://github.com/let-the-dreamers-rise/detour) (it also finds where a closed roll was glued together, and puts what is read on it in pages), [jury](https://github.com/RaduGoga/jury), [pherc139-unrolled](https://github.com/AndreasHad04/pherc139-unrolled) and [voluta-paris4](https://github.com/AndreasHad04/voluta-paris4). [tight-sheets](https://github.com/Caf3z1n/tight-sheets) marks sheets that the published prediction misses, too, with a small network that does without a graphics card.
