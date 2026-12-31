@@ -99,7 +99,7 @@ def _across(G, grid, region, step, most=150, half=40.0):
     p = np.concatenate(out) if out else np.zeros((0, 2 * j + 1, 3))
     p = p[np.unique(np.linspace(0, len(p) - 1, most).astype(int))] if len(p) else p
     t = np.arange(fill)[:, None] / fill
-    return np.concatenate([(p[:, :-1, None] * (1 - t) + p[:, 1:, None] * t).reshape(len(p), -1, 3), p[:, -1:]], 1)
+    return np.concatenate([(p[:, :-1, None] * (1 - t) + p[:, 1:, None] * t).reshape(len(p), 2 * j * fill, 3), p[:, -1:]], 1)
 
 
 def judge(wraps, items, processes=6, most=6):

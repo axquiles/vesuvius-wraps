@@ -29,6 +29,12 @@ def write(folder, points, step=10, **meta):
     (f / "meta.json").write_text(json.dumps(d, default=float))
 
 
+def put(file, values):
+    """One number for every point of a surface, next to it: ``turn.tif`` is the winding coordinate, as other programs write it too."""
+    import tifffile
+    tifffile.imwrite(file, values.astype(np.float32), compression="zlib")
+
+
 def find(paths) -> list[Path]:
     """Every tifxyz folder in (or directly under) the given paths."""
     out = []

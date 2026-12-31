@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "axwraps"
-version = "1.1.1"
-description = "Which wrap is every papyrus line on? Consistent wrap numbers, whole sheets and spiral-fit inputs for Herculaneum scrolls, from the surface prediction alone."
+version = "1.2.0"
+description = "Unrolls Herculaneum scrolls from their scans: one consistent wrap number for every papyrus line, one flat surface per wrap, and first inputs for a spiral fit."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
-    "numpy",
+    "numpy>=2",
     "scipy",
     "numba",
     "torch",
@@ -19,6 +19,7 @@ dependencies = [
     "urllib3",
     "vc-delta3d==0.3.2",
     "numcodecs",
+    "safetensors",
 ]
 
 [project.optional-dependencies]

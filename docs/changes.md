@@ -1,0 +1,124 @@
+# What changed
+
+## 1.2.0
+
+**All of it with one command (`unroll`).** `axwraps unroll PHerc0332 folder/` goes from the scan to the whole scroll unrolled. It runs `surface`, `number --turns`, `sheets --turns` and `picture`, prints each of them first as anybody would type it, and goes on where it was stopped.
+A graphics card with 8 GB is enough, on Linux or on Windows. Without one, or with `--quick`, it starts from the published prediction and leaves the networks out.
+
+**The scroll in one picture (`picture`).** Until now the sheets were flat, each on its own. `picture` lays them side by side, from the outer end of the scroll to its core, and reads the scan along all of them, from the side of the text. The last edge of one turn and the first of the next are the
+same line of the papyrus, and that says where each sheet goes.
+
+**Turns that were lost (`number --turns`).** On the 51 lines of PHerc. 332 this program did well, and it had lost three turns before it got to them: a line that goes once around the scroll does not notice. The hand-made anchors of the
+team, 194 fibres tied to absolute turns, do. `--turns` asks the team's winding surface model where the sheets are pressed together, with the scan enlarged twice, and the lost turns are back:
+
+| turns of PHerc. 332, usual error against the anchors | 12-39 | 40-47 | 48-55 | 56-63 | points on their wrap, 51 lines | 154 fibres |
+|---|---|---|---|---|---|---|
+| `number` | 0 | -1 | -2 | -3 | 92.5% | 71.7% |
+| `number --turns` | 0 | 0 | 0 | 0 | 91.7% | 75.7% |
+
+**Sheets that the prediction leaves out (`number --turns` again).** Where the sheets have room turns get lost too. In some corners the published predictions leave out one sheet after the other, and the lines that are left look like neighbours: nothing in the prediction tells, and every sheet that goes through such a corner is one off, or two, from
+there on. The network looks at the scan, not at the prediction. So when the count starts from a published prediction it is asked wherever the sheets have room as well, with the scan as it is; and there it is believed only about patches that are
+near to each other, because the further it counts the more often it is wrong, and not in a cube where it counts clearly fewer turns than the published map of the density of the sheets. ATLAS patches of thirteen scrolls that are on their wrap, and pairs of patches, up to some centimetres apart on one sheet, with the right number of turns between them:
+
+| | patches, all points | patches, where all have a number | pairs | pairs more than 2 cm apart |
+|---|---|---|---|---|
+| `number` | 88.0% | 92.0% | 75.6% | 37.8% |
+| `number --turns` | 89.5% | 93.3% | 83.2% | 56.6% |
+| sheetwalk | 81.5% | 91.3% | 78.6% | 55.1% |
+
+**Sheets that were missing (`surface`).** The published predictions leave sheets out where they are pressed together, and whoever counts on
+them loses a wrap there. `surface` marks a scan again with [`atlas-mini-h-3d-ink-prize`](https://huggingface.co/Qualzz20/atlas-mini-h-3d-ink-prize)
+(Samir Lerognon, MIT), a network that is not ours, and writes a zarr for `number --surface`. In forty places picked at random in each of PHerc. 211, 332, 800 and 1447 the published predictions mark 62 to 74 of every 100 sheets, and `surface` 87 to 90
+([measurements](measurements.md#how-many-of-the-sheets-are-marked)). `number` now says how many lines there are for every 100 sheets of the team's map of their density, and warns when many are missing. In PHerc. 211, 800 and 1447 the count then holds much further: of the pairs of ATLAS-30K patches that this network has not learnt from 94.6% have the right number of turns between them, 87.7% from the published prediction, 82.8% in sheetwalk ([measurements](measurements.md#starting-from-the-scan)). In a thousand slices of PHerc. 800 there are 1,300 cm² of sheets then, 1,097 before.
+
+![The same place of a scan: the published prediction leaves sheets out, the newer network finds them](surface.jpg)
+
+*Two places of slice 8450 of PHerc. Paris 4.*
+
+**A second look where the sheets are close.** Where they are less than ten voxels apart, `surface` looks again at the same place 1.5 times as large, and that answer counts.
+With it 92.7% of the points on the 51 lines of PHerc. 332 are on their wrap, without it 89.6%. That the sheets of this scroll come apart when the scan is enlarged is not
+our finding: it is in the notes of [scrollturns](https://github.com/NikhilGogu/scrollturns), by Nikhil Gogu. `--close` sets the distance, and 0 turns it off. In some published scans the air around the papyrus has not been cut away, and the network sees lines in its noise: cubes of air are skipped (`--air`).
+
+**Contacts are doubted.** Two patches that touch used to be one sheet. In a crushed scroll some contacts are bridges between two sheets, and a few of them are enough to
+give a whole stretch the number of its neighbour. Now a contact weighs less when one patch lies off the plane of the other (measured in sheets, not in voxels), when they share
+little of the edge between them, and when the patches beside them do not touch as well. What to measure was learnt where the wraps were counted by hand; the idea came from reading
+how scrollturns joins its pieces, only where many points agree.
+
+**How many sheets fit in a gap.** Whether the next line is the next wrap, another layer of the same sheet, or two wraps away because one is missing used to
+depend on how far it is. But within one scroll the distance between neighbouring wraps changes by a factor of two (PHerc. Paris 4: 17 voxels near the centre,
+9 outside). The team also publishes a map of the *density* of the sheets for most scrolls (the `grad_mag` of [lasagna](https://github.com/ScrollPrize/villa/tree/main/lasagna)).
+Between two lines that are neighbouring wraps it adds up to one, wherever they are; to about two when one is missing, and to a half when they are layers of one sheet.
+
+**Along the grain.** Where the lines stop, the scan still shows which way the layers run. From every patch the program walks along them and looks which line it
+comes to. A walk counts when the walks around it arrive at the same line.
+
+**Rounding.** The solution is computed with real numbers and then rounded. A part that hangs together with the rest only loosely can lie halfway between two wraps,
+and where the halves are cut decided whether a whole ring came out right. Now several places are tried, and the one that breaks the fewest relations stays.
+
+**Whole sheets.** `sheets` fills what is not seen, following the direction of the layers. In 1.1.0 those parts were holes or straight bridges. A gap is seldom empty, though: often the prediction has a line there that
+got no number, or the number of the sheet beside. A sheet that passes right next to such a line now takes it. And in broken papyrus, where only scraps of the line are left, the sheet is drawn to the scraps of its own wrap
+instead of being laid evenly between what is seen on both sides: of the points on the 172 fibres of PHerc. 332 that lie in such places it holds 60% now, and 52% without. And there is a point every five voxels, where 1.1.0 had one every ten that was itself interpolated (`--step 10` for files
+a quarter as large).
+
+**A second opinion in the gaps (`sheets --turns`).** The network that `number --turns` asks how many turns there are also sees where the sheets run, and it sees it where the prediction has no line at all. `sheets --turns` asks it in
+every cube that has a gap. The lines that are seen in the cube tell which of its numbers is which, and the sheet is drawn to the place where it has that number. A line that it finds on another sheet is let go. Points on the sheet of their turn, within 4 voxels:
+
+| | the 51 lines of PHerc. 332 | its 172 fibres | the 22 that the team holds out | PHerc. Paris 4, 313 fibres, slices 13360-14416 |
+|---|---|---|---|---|
+| gaps filled along the layers | 90.6% | 81.6% | 84.1% | |
+| and drawn to the scraps of their lines | 91.7% | 83.4% | 86.0% | 84.3% |
+| `sheets --turns` | 92.7% | 85.2% | 87.5% | 85.2% |
+| scrollturns | 88.8% | 82.9% | 84.9% | 67.4% |
+
+**Where on its turn a point is.** Every surface that `sheets` writes has one more picture, `turn.tif`: the wrap number at each point plus the part of the turn that has been made there. It is what
+[scrollturns](https://github.com/NikhilGogu/scrollturns) and the spiral fits write too, so that the sheets of several programs can be laid side by side, or measured with the same script (`bench/held.py`).
+
+**Into VC3D.** `sheets --mesh-scale 4` writes sheets that were numbered on level 2 of a scan in the voxels of the full scan, and `umbilicus.json` is now in the form that the team's object store reads as well.
+
+**More ways to measure.** `bench/` had one script. Now there are ten: `closeup.py` for how closely a prediction or a surface keeps to a fibre, `fibres.py` for the lines and fibres that people drew, `anchors.py` for fibres that are tied to absolute turns (it says where turns get lost), `atlas.py` and `pairs.py` for the patches of ATLAS-15k and for pairs of ATLAS-30K patches far along one sheet, `held.py` for how many points of hand-drawn lines are on the surface of their own turn, by the rule that scrollturns published, `team332.py` for the four figures by which the team judges its spiral fits of PHerc. 332, asked of the surfaces of any program, `marked.py` for how many of the sheets a prediction marks, and `layers.py` for whether a count passes over sheets: it asks the fibres of the papyrus, in any scroll and without marks. All but `marked.py` take the results of other programs as well.
+
+**The axis of a scroll that has none published.** For eleven of the scrolls the team has published the umbilicus of the scan that its prediction was made on. In the others the program looks for the place that the sheets go round, and it did that in every slice by itself. In a crushed scroll the answer can be one end of
+the core in one slice and the other end in the next: in PHerc. 1545 the axis jumped by more than a centimetre between two slices that are a millimetre apart. The numbers do not suffer from it. The sheets do: `sheets` lays them out by the angle around the axis, and where the axis jumps nothing fits together any more. Now it is
+chosen in all slices together, and that it leans has its price. 256 slices of three scrolls, each across such a jump:
+
+| | before | now |
+|---|---|---|
+| PHerc. 814, slices 9728-9984 | 78 pieces, 15.2 cm², 59% of it seen | 137 pieces, 51.7 cm², 73% |
+| PHerc. 1218, slices 11264-11520 | 56 pieces, 6.5 cm², 40% | 211 pieces, 86.7 cm², 76% |
+| PHerc. 1545, slices 10496-10752 | nothing | 209 pieces, 71.5 cm², 75% |
+
+![256 slices of PHerc. 1218, unrolled with the axis as it was found before and as it is found now](axis_1218.jpg)
+
+*256 slices of PHerc. 1218, from the same numbers. Left with the axis as it was found before, right as it is found now.*
+
+**Flat pieces (`unroll --flat`).** `number --flat` counts the layers of a piece that is no scroll but a stack of flat layers. `sheets` could do nothing with such a count until now: how far a line goes along its layer was taken from the whole turn that the sheets of a scroll make, and here there is none.
+Now `unroll --flat` goes from a scan to one flat surface per layer, and to a picture of them one after the other. Tried on 1,024 slices of PHerc. 1592, scanned in December 2026, for which no surface prediction has been published: 89 layers, 246 cm², 36 minutes, and 87.5% of the points of [PHYLLO](https://github.com/AndreasHad04/herculaneum-stacks)'s layers there lie, layer by layer, on a single one of ours.
+
+**The better of two scans.** Six scrolls have a surface prediction for more than one scan. `--scroll` took the oldest of them, although its help said the newest. Now it takes one that shows the whole scroll, one with published maps of its layers before one without, and of those the finest; it says which one, and `--volume` takes
+another. That is a new choice in two scrolls, PHerc. 139 and 814, and for the first it matters: counted on its scan of 2.4 µm instead of the one of 9.4 µm, 88.9% of the pairs of patches far along one sheet have the right number of turns between them, and 74.3% before, both without `--turns`. In PHerc. 814 it makes no
+difference. In PHerc. 841, 846A and 1203 the finer scan shows 3.6 cm of the scroll and the other one all of it, so there the choice is what it was; and in all thirteen scrolls of the 2027 Grand Prize it is the scan that its rules allow.
+
+**Points near the face of a block.** `Wraps.at` looked for the nearest line only inside the block of 256 voxels where the point is: a line just across its face was not found, or another one was taken for it. Now it looks on the other side too.
+
+**Mistakes of 1.1.0 that are put right.**
+
+* It said that it runs with Python 3.10; `vc-delta3d`, which it needs, asks for 3.12. So does this version, and it says so.
+* When a connection broke, a download waited for ever. Now it tries again.
+* Some published umbilici have single points far from where the ones before and after them are (PHerc. 211, 800, 813 and Paris 4). They moved the axis with them over up to a thousand slices. Such points are left out.
+* A region with a single sheet in it stopped with an error.
+* `check` stopped with an error when a part of a surface that lies on another sheet had nothing with a number around it.
+* Two runs at the same time could trip over each other in the folder where the downloads are kept.
+* A prediction that was made on the full scan can be read at a coarser level of its own (`....zarr/2`). The level was taken from its name alone, so the axis and the maps of the scan were laid four times off.
+* `join` treated flat pieces as if they were wound.
+
+## 1.1.1
+
+The name: `vesuvius-wraps` is now `axwraps`. The old address and the old command still work. Nothing else changed.
+
+## 1.1.0
+
+`join`: one count out of several.
+
+## 1.0.0
+
+`number`, `sheets`, `export`, `check` and `draw`.

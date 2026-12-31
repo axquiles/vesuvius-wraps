@@ -147,7 +147,9 @@ def contacts(label, g, s):
                                 z, y, x = a * CELL + u, b * CELL + v, c * CELL + CELL - 1
                                 p, q = label[z, y, x], label[z, y, x + 1]
                             if p and q:
-                                if count[p, q] == 0 and seen < 600:
+                                if count[p, q] == 0:
+                                    if seen == len(pairs):
+                                        continue
                                     pairs[seen, 0], pairs[seen, 1] = p, q
                                     seen += 1
                                 count[p, q] += 1

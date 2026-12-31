@@ -1,6 +1,6 @@
 """How right are the numbers? A numbering of PHerc. Paris 4 against what people counted and marked by hand, alone or next to the published count of sheetwalk and to the two solved together, at the same points.
 
-    python bench/paris4.py wraps.npz ANNOTATIONS [--patches FOLDER] [--sheetwalk PHercParis4] [--joined joined.npz] [--z 8192 11264]
+    python bench/paris4.py wraps.npz ANNOTATIONS [--patches FOLDER] [--sheetwalk PHercParis4] [--also NAME=other.npz ...] [--surfaces NAME=FOLDER ...] [--z 8192 11264]
 
 * wraps.npz: `axwraps number --scroll PHercParis4 --z 8192 11264 -o wraps.npz`
 * ANNOTATIONS: a folder with relative_windings.json, abs_winding.json and same_windings.json of the spiral dataset of this scroll
@@ -8,7 +8,9 @@
 * --patches: the folder `verified_patches` of the same dataset, one tifxyz folder per patch
 * --sheetwalk: the folder `PHercParis4` of the count that sheetwalk publishes (PHercParis4-count.tar.xz in its release scrolls-1.1.0,
   https://github.com/musicowololo-source/sheetwalk)
-* --joined: `axwraps join wraps.npz PHercParis4 -o joined.npz`
+* --also: more counts of this program to put next to it, for example joined=joined.npz after `axwraps join wraps.npz PHercParis4 -o joined.npz`
+* --surfaces: a count that comes as one tifxyz surface per turn, for example scrollturns=scroll1_surfaces/surfaces*0.25
+  (release v0.1.0 of https://github.com/NikhilGogu/scrollturns; *0.25 because they are in voxels of the whole scan)
 * --z: more than one range can be given (8192 9216 10240 11264)
 
 Two questions. Of any two points of one hand-counted group: is the number of wraps between them exact? Of the points marked along one single
@@ -21,7 +23,8 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from axwraps import Wraps
+from axwraps import Wraps, tifxyz
+from axwraps.other import place
 from axwraps.region import angle_of
 
 TURN = 2 * np.pi
@@ -30,6 +33,7 @@ TURN = 2 * np.pi
 class Ours:
     def __init__(self, file):
         self.w = Wraps.load(file)
+        self.way = self.w.sense  # whether that number grows with the angle around the axis (1) or falls (-1)
 
     def at(self, p):
         """A number that grows evenly along a sheet, wrap + turn, so that two points of one sheet differ by the angle between them."""
@@ -44,6 +48,8 @@ class Sheetwalk:
 
     def __init__(self, folder, z0, z1):
         folder, parts = Path(folder), []
+        facts = folder / "spiral-inputs.json"  # its turn grows outward along the sheets: the angle is mirrored when the scroll is wound anticlockwise
+        self.way = -1 if facts.exists() and json.loads(facts.read_text())["scroll"]["spiral_outward_sense"] == "ACW" else 1
         u = json.loads((folder / "umbilicus.json").read_text())
         u = np.array([[p["z"], p["y"], p["x"]] for p in u.get("control_points", u)], float)
         self.axis = u[np.argsort(u[:, 0])]
@@ -59,7 +65,7 @@ class Sheetwalk:
         self.turn, self.tree = self._turn(self.p), cKDTree(self.p)
 
     def _turn(self, p):
-        return np.arctan2(p[:, 1] - np.interp(p[:, 0], self.axis[:, 0], self.axis[:, 1]), p[:, 2] - np.interp(p[:, 0], self.axis[:, 0], self.axis[:, 2])) / TURN % 1
+        return np.arctan2(p[:, 1] - np.interp(p[:, 0], self.axis[:, 0], self.axis[:, 1]), self.way * (p[:, 2] - np.interp(p[:, 0], self.axis[:, 0], self.axis[:, 2]))) / TURN % 1
 
     def at(self, p):
         n, sure, turn = np.full(len(p), np.nan), np.zeros(len(p)), self._turn(p)
@@ -74,6 +80,46 @@ class Sheetwalk:
                     n[k], sure[k] = v[j], np.median(self.sure[i][c == v[j]])
         self.last = sure
         return n + turn
+
+
+class Surfaces:
+    """One tifxyz surface per turn with the total turns at every node (turn.tif), as scrollturns writes them: the surface nearest to the point, 6 voxels away at most."""
+
+    def __init__(self, folder, z0, z1, scale=1.0):
+        import tifffile
+        P, N, T = [], [], []
+        for f in tifxyz.find([folder]):
+            g = tifxyz.read(f)[0][..., ::-1] * scale
+            u, v = (np.where(np.isfinite(a), a, b) for a, b in ((self._step(g, k), self._step(g[::-1, ::-1], k)[::-1, ::-1] * -1) for k in (0, 1)))
+            n = np.cross(u, v)
+            n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+            s = np.isfinite(g).all(-1) & np.isfinite(n).all(-1)
+            s[s] = (g[s][:, 0] >= z0 - 40) & (g[s][:, 0] < z1 + 40)
+            P.append(g[s]), N.append(n[s]), T.append(tifffile.imread(f / "turn.tif")[s])
+        self.p, self.n, self.t = (np.concatenate(q).astype(np.float64) for q in (P, N, T))
+        self.tree = cKDTree(self.p)
+
+    @staticmethod
+    def _step(g, axis):
+        """From every node to the next one."""
+        r = np.full(g.shape, np.nan)
+        if axis:
+            r[:, :-1] = np.diff(g, axis=1)
+        else:
+            r[:-1] = np.diff(g, axis=0)
+        return r
+
+    def at(self, p):
+        k = np.minimum(self.tree.query(p, k=16, distance_upper_bound=30.0, workers=8)[1], len(self.p))
+        far = np.full(k.shape, np.inf)
+        a, b = np.nonzero(k < len(self.p))
+        i = k[a, b]
+        d = p[a] - self.p[i]
+        off = np.abs((d * self.n[i]).sum(1))
+        far[a, b] = np.where((d * d).sum(1) - off * off < 24.0**2, off, np.inf)  # beside the node, not far aside
+        j = far.argmin(1)
+        i = np.minimum(k[np.arange(len(p)), j], len(self.p) - 1)
+        return np.where(far[np.arange(len(p)), j] <= 6, self.t[i], np.nan)
 
 
 def share(hits, total, draws):
@@ -169,6 +215,8 @@ def marked(file, names, ranges, turn_of):
             P.append(p)
             G.append(np.full(len(p), k))
             k += 1
+    if not k:
+        return print("no sheet has points marked along it here")
     P, G = np.concatenate(P), np.concatenate(G)
     turn = turn_of(P)
     for g in range(k):
@@ -230,14 +278,18 @@ def main():
     p.add_argument("annotations", type=Path)
     p.add_argument("--patches", type=Path)
     p.add_argument("--sheetwalk")
-    p.add_argument("--joined")
+    p.add_argument("--also", nargs="+", default=[], metavar="NAME=WRAPS")
+    p.add_argument("--surfaces", nargs="+", default=[], metavar="NAME=FOLDER")
     p.add_argument("--z", type=float, nargs="+")
     a = p.parse_args()
     ours = Ours(a.wraps)
     z = a.z or [ours.w.box[0][0], ours.w.box[1][0]]
     ranges = list(zip(z[::2], z[1::2]))
     other = Sheetwalk(a.sheetwalk, min(z), max(z)) if a.sheetwalk else None
-    names = {"axwraps": ours} | ({"sheetwalk": other} if other else {}) | ({"joined": Ours(a.joined)} if a.joined else {})
+    names = {"axwraps": ours} | ({"sheetwalk": other} if other else {}) | {q.partition("=")[0]: Ours(q.partition("=")[2]) for q in a.also}
+    for q in a.surfaces:
+        folder, scale = place(q.partition("=")[2])
+        names[q.partition("=")[0]] = Surfaces(folder, min(z), max(z), scale)
     turn_of = lambda q: angle_of(q, ours.w.axis) / TURN % 1
     counted([a.annotations / q for q in ("relative_windings.json", "abs_winding.json")], names, ranges, turn_of, other)
     marked(a.annotations / "same_windings.json", names, ranges, turn_of)

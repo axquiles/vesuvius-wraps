@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -18,8 +19,9 @@ from numba import njit
 from . import solve
 from .volume import BUCKET, _http
 
-STEP = 16   # distance between the points of a depth map, voxels
-CORE = 0.8  # the axis is at least this deep, against the deepest point (sheets also go round the middle of a lobe, but that is not deep)
+STEP = 16     # distance between the points of a depth map, voxels
+CORE = 0.7    # the axis is at least this deep, against the deepest point (sheets also go round the middle of a lobe, but that is not deep)
+MOVE = 0.25   # what it costs that the axis leans, for every voxel sideways per voxel of height; 1 is what papyrus counts that goes round it perfectly
 
 
 class Axis:
@@ -32,6 +34,17 @@ class Axis:
     def __call__(self, z):
         return np.interp(z, self.z, self.x), np.interp(z, self.z, self.y)
 
+    def steady(self) -> "Axis":
+        """Without its slips: points that are further from the line between their neighbours than these are from each other (in PHerc. 358 there is one, 5,400 voxels off)."""
+        p = np.stack([self.z, self.x, self.y], 1)
+        while len(p) > 2:
+            f = ((p[1:-1, 0] - p[:-2, 0]) / (p[2:, 0] - p[:-2, 0]))[:, None]
+            off = np.linalg.norm(p[1:-1, 1:] - (1 - f) * p[:-2, 1:] - f * p[2:, 1:], axis=1) / (p[2:, 0] - p[:-2, 0])
+            if off.max() <= 1:
+                break
+            p = np.delete(p, off.argmax() + 1, 0)
+        return Axis(p)
+
     @classmethod
     def load(cls, path) -> "Axis":
         d = json.loads(Path(path).read_text())
@@ -39,7 +52,9 @@ class Axis:
 
     def save(self, path):
         q = [dict(z=float(z), y=float(y), x=float(x)) for z, x, y in zip(self.z, self.x, self.y)]
-        Path(path).write_text(json.dumps({"control_points": q}, indent=1))
+        # "points" is what VC3D and its object store import (with an identity), "control_points" what the spiral fit and the open data have
+        d = {"vc_umbilicus_json_version": "1", "uuid": str(uuid.uuid5(uuid.NAMESPACE_OID, json.dumps(q))), "name": "umbilicus", "points": q, "control_points": q}
+        Path(path).write_text(json.dumps(d, indent=1))
 
     @classmethod
     def published(cls, scroll: str, volume: str, level: int = 0) -> "Axis | None":
@@ -51,7 +66,7 @@ class Axis:
         if not keys:
             return None
         d, f = json.loads(http.request("GET", f"{BUCKET}/{sorted(keys)[-1]}").data), 0.5**level
-        return cls([(q["z"] * f, q["x"] * f, q["y"] * f) for q in d["control_points"]])
+        return cls([(q["z"] * f, q["x"] * f, q["y"] * f) for q in d["control_points"]]).steady()
 
 
 def slice_of(volume, z, threshold=0, side=512):
@@ -162,31 +177,66 @@ def _around(p, n, C):
     return out
 
 
+class _Core:
+    """What there is to choose the axis from in one slice: how deep every point is, and the patches around with their outward normals."""
+
+    def __init__(self, z, m, p, n):
+        self.z, self.m, self.p, self.n = z, m, p, n
+        i, j = np.nonzero(m >= CORE * m.max())
+        self.points = (np.stack([i, j], 1) + 0.5) * STEP
+        s = (i % 5 == 0) & (j % 5 == 0)
+        self.first = self.points[s] if s.sum() > 40 else self.points  # coarse, then fine
+
+    def deep(self, C):
+        i, j = (np.asarray(C) / STEP).astype(int).T
+        return self.m[i, j]
+
+    def score(self, C):
+        """How good the points are as the axis: how much of the papyrus goes round them."""
+        return _around(self.p, self.n, C)
+
+    @staticmethod
+    def of(d: dict, depth: Depth, log=print) -> list:
+        """One for every slice of ``depth`` with enough papyrus."""
+        s, n = _upright(d)
+        n, out = n * d["bend"][s, None], []
+        for z, m in zip(depth.z, depth.maps):
+            q = np.abs(d["centre"][s, 0] - z) < 64
+            if m.max() < 2 or q.sum() < 200:
+                log(f"  z {z}: almost no papyrus ({q.sum()} patches)")
+                continue
+            out.append(_Core(z, m, d["centre"][s[q], 1:].astype(float), n[q].astype(float)))
+        return out
+
+
+def through(cores: list, log=print) -> Axis:
+    """The axis through some slices: the best points of all of them together, less what it costs to lean from one to the next (``MOVE``).
+    Without that a slice can take another place of the core for the axis than the one before, and the turns between the two are lost."""
+    if not cores:
+        raise SystemExit("no papyrus found, cannot find the axis")
+    best, back = cores[0].score(cores[0].first), []
+    for a, b in zip(cores[:-1], cores[1:]):
+        t = best[None] - MOVE * np.linalg.norm(b.first[:, None] - a.first[None], axis=2) / (b.z - a.z)
+        back.append(t.argmax(1))
+        best = b.score(b.first) + t.max(1)
+    k = [int(best.argmax())]
+    for q in back[::-1]:
+        k.append(int(q[k[-1]]))
+    out = []
+    for c, i in zip(cores, k[::-1]):
+        near = c.points[np.abs(c.points - c.first[i]).max(1) <= 5 * STEP]
+        y, x = near[c.score(near).argmax()]
+        out.append((c.z, x, y))
+        q = np.array([[y, x]])
+        log(f"  z {c.z}: x {x:.0f}, y {y:.0f}; {c.deep(q)[0]:.0f} lines deep, roundness {_around(c.p, c.n, q)[0]:.2f}")
+    return Axis(out)
+
+
 def locate(d: dict, depth: Depth, log=print) -> Axis:
-    """The axis of a region whose patches and contacts are known: in every slice of ``depth``, the deep point that the sheets go round. In a
+    """The axis of a region whose patches and contacts are known: in every slice of ``depth``, a deep point that the sheets go round. In a
     crushed scroll any point of the core line is as good as another, so it may move along that line from slice to slice; what matters is
     that it stays inside the innermost wraps."""
-    s, n = _upright(d)
-    n = n * d["bend"][s, None]
-    out = []
-    for z, m in zip(depth.z, depth.maps):
-        q = np.abs(d["centre"][s, 0] - z) < 64
-        i, j = np.nonzero(m >= CORE * m.max())
-        C = (np.stack([i, j], 1) + 0.5) * STEP
-        p, u = d["centre"][s[q], 1:].astype(float), n[q].astype(float)
-        if m.max() < 2 or len(p) < 200:
-            log(f"  z {z}: almost no papyrus ({len(p)} patches)")
-            continue
-        first = C[(i % 4 == 0) & (j % 4 == 0)] if len(C) > 200 else C  # coarse, then fine
-        c = first[_around(p, u, first).argmax()]
-        near = C[np.abs(C - c).max(1) <= 5 * STEP]
-        r = _around(p, u, near)
-        c = near[r.argmax()]
-        out.append((z, c[1], c[0]))
-        log(f"  z {z}: x {c[1]:.0f}, y {c[0]:.0f}; {depth.at(np.array([[z, *c]]))[0]:.0f} lines deep, roundness {r.max():.2f}")
-    if not out:
-        raise SystemExit("no papyrus found, cannot find the axis")
-    return Axis(out)
+    return through(_Core.of(d, depth, log), log)
 
 
 def estimate(volume, z0: int, z1: int, slices: int = 8, processes: int = 6, log=print) -> Axis:
@@ -195,17 +245,14 @@ def estimate(volume, z0: int, z1: int, slices: int = 8, processes: int = 6, log=
     out = []
     for z in Depth.heights(z0, z1, (z1 - z0) / slices):
         m = depth_map(slice_of(volume, z))
-        i, j = np.nonzero(m >= CORE * m.max())
         if m.max() < 2:
             continue
+        i, j = np.nonzero(m >= CORE * m.max())
         y, x = ((max(0, q.min() - 20) * STEP, (q.max() + 21) * STEP) for q in (i, j))
         d = relations(volume, (z, z + 1), y, x, processes, slices=False, log=lambda *_: None)[0]
         d["bend"] = bends(d)
-        q = locate(d, Depth([z], [m]), log)
-        out.append((q.z[0], q.x[0], q.y[0]))
-    if not out:
-        raise SystemExit("no papyrus found, cannot find the axis")
-    return Axis(out)
+        out += _Core.of(d, Depth([z], [m]), log)
+    return through(out, log)
 
 
 def beside(d: dict, far: float = 30000.0, log=print) -> Axis:
@@ -219,4 +266,18 @@ def beside(d: dict, far: float = 30000.0, log=print) -> Axis:
     n = n if n[0] > 0 else -n  # below the piece in the slice, away from the +-180 degree line
     p = np.average(c[:, 1:], 0, w) + far * n
     log(f"  flat piece: axis placed {far:.0f} voxels away; {np.average(np.abs(u @ n) > 0.8, 0, w):.0%} of the patches face it")
+    return Axis([(c[:, 0].min(), p[1], p[0]), (c[:, 0].max(), p[1], p[0])])
+
+
+def nearer(wraps) -> Axis:
+    """The axis of a flat piece for ``sheets``: on the same side as that of ``beside``, but so near that one step of the angle is short on the layers. They take up less than a
+    third of a turn there."""
+    s = wraps.main & (wraps.size > 100)
+    c = wraps.centre[s].astype(float)
+    x, y = wraps.axis(c[:, 0])
+    n = np.stack([y - c[:, 1], x - c[:, 2]], 1).mean(0)
+    n /= np.linalg.norm(n)
+    t = np.array([-n[1], n[0]])
+    (a0, a1), (b0, b, b1) = np.percentile(c[:, 1:] @ t, (0.5, 99.5)), np.percentile(c[:, 1:] @ n, (0.5, 50, 99.5))
+    p = t * (a0 + a1) / 2 + n * (b + max(0.6 * (a1 - a0), 1.5 * (b1 - b0)))
     return Axis([(c[:, 0].min(), p[1], p[0]), (c[:, 0].max(), p[1], p[0])])

@@ -1,4 +1,7 @@
-"""Made-up scrolls with a known answer: a deformed spiral with holes, glued sheets and loose fragments, and a stack of wavy layers."""
+"""Made-up scrolls with a known answer: a deformed spiral with holes, glued sheets and loose fragments, a spiral crushed flat and bent, and a
+stack of wavy layers."""
+import json
+
 import numpy as np
 
 from axwraps import Axis
@@ -41,7 +44,33 @@ def spiral(sense=1, shape=(256, 640, 640), pitch=13.0, r0=70.0, holes=60, glued=
     def truth(p):
         p = np.asarray(p, float)
         return np.round(phase(p[:, 0], p[:, 1], p[:, 2])[0]).astype(int)
+    truth.phase = lambda z, y, x: phase(z, y, x)[0]
     return vol, ax, truth
+
+
+def to_zarr(folder, v, chunk=32):
+    """Write an array the way the published volumes are: chunks of ``chunk`` voxels, without compression."""
+    folder.mkdir(parents=True)
+    v = np.pad(v, [(0, -n % chunk) for n in v.shape])
+    (folder / ".zarray").write_text(json.dumps(dict(zarr_format=2, shape=v.shape, chunks=[chunk] * 3, dtype="|u1", compressor=None, fill_value=0, order="C", filters=None, dimension_separator="/")))
+    for i, j, k in np.ndindex(*(n // chunk for n in v.shape)):
+        (folder / str(i) / str(j)).mkdir(parents=True, exist_ok=True)
+        (folder / str(i) / str(j) / str(k)).write_bytes(v[i * chunk:(i + 1) * chunk, j * chunk:(j + 1) * chunk, k * chunk:(k + 1) * chunk].tobytes())
+
+
+def directions(phase, shape, folder, cell=4, chunk=32):
+    """The maps of a made-up scroll, written the way the published ones are: the direction across the layers, and how many there are per voxel.
+    Returns the path to give."""
+    n = [-(-s // (cell * chunk)) * chunk for s in shape]
+    p = np.meshgrid(*(np.arange(k) * cell + (cell - 1) / 2 for k in n), indexing="ij")
+    g = np.stack([np.angle(np.exp(2j * np.pi * (phase(*(a + h for a, h in zip(p, s))) - phase(*(a - h for a, h in zip(p, s)))))) for s in np.eye(3) / 2])
+    size = np.linalg.norm(g, axis=0)
+    g *= np.where(g[0] < 0, -1, 1) / size
+    for name, v in (("nx", 128 + 127 * g[2]), ("ny", 128 + 127 * g[1]), ("grad_mag", 1000 * size / (2 * np.pi))):
+        to_zarr(folder / f"{name}.zarr" / "2", np.clip(np.round(v), 0, 255).astype(np.uint8), chunk)
+    f = folder / "scroll.lasagna.json"
+    f.write_text(json.dumps(dict(grad_mag_encode_scale=1000, groups={k: dict(zarr=f"{k}.zarr/2", scaledown=int(np.log2(cell))) for k in ("nx", "ny", "grad_mag")})))
+    return f
 
 
 def stack(shape=(256, 320, 512), pitch=14.0, layers=12):
@@ -54,3 +83,37 @@ def stack(shape=(256, 320, 512), pitch=14.0, layers=12):
     vol = ((np.abs(p - np.round(p)) * pitch < 1.6) & (p > -0.4) & (p < layers - 0.6)).astype(np.uint8)
     vol[96:140, :, 200:236] = 0  # missing prediction across the whole stack
     return vol, lambda q: np.round(level(q[:, 0], q[:, 1], q[:, 2])).astype(int)
+
+
+def crushed(shape=(256, 320, 512), pitch=11.0, flat=0.36, bend=190.0, wraps=8, seed=0):
+    """A spiral crushed to a third of its height and then bent like a horseshoe: seen from its axis, most sheets run along the radius
+    somewhere and many are met more than once. Returns (uint8 surface prediction, axis, truth, points): ``points(wrap)`` are places on it."""
+    nz, ny, nx = shape
+    ax = Axis([(0, nx / 2, 180), (nz, nx / 2, 180)])
+
+    def place(z, y, x):  # back to the round spiral
+        dx, dy = x - nx / 2, y - 180 + bend
+        a = np.arctan2(dx, dy)
+        return (np.hypot(dx, dy) - bend) / flat, a * bend
+
+    def phase(z, y, x):
+        v, u = place(z, y, x)
+        return (np.hypot(u, v) - 26) / (pitch / flat) - np.arctan2(u, -v) / (2 * np.pi)
+    yy, xx = np.meshgrid(np.arange(ny, dtype=np.float64), np.arange(nx, dtype=np.float64), indexing="ij")
+    p = phase(0, yy, xx)
+    q = np.round(p)
+    g = np.hypot(*(np.angle(np.exp(2j * np.pi * (phase(0, yy + dy, xx + dx) - phase(0, yy - dy, xx - dx)))) / (2 * np.pi) for dy, dx in ((0.5, 0), (0, 0.5))))
+    inside = np.abs(np.arctan2(xx - nx / 2, yy - 180 + bend)) < 2.6
+    one = ((np.abs(p - q) < 1.6 * g) & (p > -0.4) & (p < wraps - 0.4) & inside).astype(np.uint8)
+    vol = np.repeat(one[None], nz, 0)
+    rng = np.random.default_rng(seed)
+    P = np.argwhere(vol)[::97]
+    for c in P[rng.integers(0, len(P), 25)]:  # missing prediction
+        vol[tuple(slice(max(0, i - h), i + h) for i, h in zip(c, rng.integers(8, 22, 3)))] = 0
+    yx = np.argwhere(one)
+    num = q[yx[:, 0], yx[:, 1]].astype(int)
+
+    def points(n):
+        s = yx[num == n].astype(float)
+        return np.concatenate([np.full((len(s), 1), nz / 2), s], 1)
+    return vol, ax, lambda r: np.round(phase(*np.asarray(r, float).T)).astype(int), points
