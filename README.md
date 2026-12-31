@@ -114,3 +114,5 @@ Started on 21 December 2026, public since the 25th, and worked on every day sinc
 The code is MIT, and all of it was written for this repository. The scans, predictions and annotations are from the [Vesuvius Challenge open data](https://scrollprize.org/data) (CC BY-NC 4.0, and so are the pictures in `docs/`). `surface` runs a network by Samir Lerognon (MIT), and `--turns` the team's winding surface model; two ideas come from [scrollturns](https://github.com/NikhilGogu/scrollturns) by Nikhil Gogu. The whole list: [docs/credits.md](docs/credits.md).
 
 Who did what: Claude (Claude Code) wrote the code, the measurements and this text. I direct the work and decide what gets published. Two of the ideas behind this version are mine: that a count has to come out the same in whatever direction you cross the scroll, which is how the missing sheets came to light, and that the fibres can tell one sheet from the next, which is how we know that they are there.
+
+axquiles, `.axlg` on Discord
