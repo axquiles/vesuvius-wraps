@@ -61,11 +61,11 @@ More scrolls, the places where it went wrong as well: [docs/gallery.md](docs/gal
 
 *Above: a stack that I counted by eye before I knew what any program says about it: the same five sheets. Below: `bench/weight.py` asks this of the sheets of any program, in any scroll, and needs no marks ([how, and by what margin](docs/results.md#turns)).*
 
-**It ends a sheet where the papyrus is broken off** (new in 1.2.1). Crushed scrolls have lost their corners. The sheets come to the break, end there, and go on behind it. Whoever fills that like any other gap goes straight across, through all the sheets that lie in between, and unrolled it looks like the grain of wood. Here a sheet ends where it would run across the lines of others, or where there is no papyrus near it any more; both sides of the break get their own place along the turn, and the gap between them is as wide as the same corner in the nearest sheet that still has it.
+**It ends a sheet where the papyrus is broken off.** Crushed scrolls have lost their corners. The sheets come to the break, end there, and go on behind it. Whoever fills that like any other gap goes straight across, through all the sheets that lie in between, and unrolled it looks like the grain of wood. Here a sheet ends where it would run across the lines of others, or where there is no papyrus near it any more; both sides of the break get their own place along the turn, and the gap between them is as wide as the same corner in the nearest sheet that still has it.
 
-![A broken corner of PHerc. MANB: the sheets of version 1.2.0, which crossed each other there, and those of 1.2.1, which end at the break and go on behind it; and the same turns unrolled](docs/broken.jpg)
+![A broken corner of PHerc. MANB. Left, what comes out when the gap is filled like any other: the two ends of every sheet joined straight across the others. Right, what AxWraps does: the sheets end at the break and go on behind it. Below, the same turns unrolled, both ways](docs/corner.jpg)
 
-*In a thousand slices of PHerc. 800 6.0% of the surface ran across other sheets, now it is 0.6%; and in PHerc. MANB 82.3 of every 100 pieces of papyrus lie on the sheet of their number, 79.1 before ([how that is asked](docs/measurements.md#broken-corners)).*
+*In a thousand slices of PHerc. 800 0.6% of its surface runs across other sheets. In that of TurnLinks it is 2.0%, in that of Forrest's strips 3.7% and in that of sheetwalk 4.2% ([how that is asked](docs/measurements.md#broken-corners); ours are cut by the same rule, so this says that the cutting works, not that the rest is right).*
 
 **It needs nothing prepared:** no umbilicus, no traced sheet, no spiral fit. Two thirds of the scrolls in the open data have no published umbilicus; it finds the axis by itself.
 
@@ -97,7 +97,7 @@ many paths that go around it. How much each kind of relation is believed was lea
 
 * **It is slow.** For PHerc. 332 scrollturns needs two hours; sheetwalk takes two for all of PHerc. Paris 4, on four cores.
 * **It goes wrong at one place, and carries on.** Where sheets are pressed together or glued over some centimetres, one of them can slip to its neighbour, and every number behind that place is one off.
-* **It counts some sheets twice.** Where a sheet has come apart into its two layers, the new marks have a line on each of them. Mostly the count sees that it is one sheet. In PHerc. Paris 4, slices 13328-14448, more than a centimetre from the axis, it often does not, and has some 16 to 21 turns too many for every hundred. Version 1.2.0 said here that scrollturns and TurnLinks pass over sheets there. That was wrong ([the correction](docs/results.md#correction)).
+* **It counts some sheets twice.** Where a sheet has come apart into its two layers, the new marks have a line on each of them. Mostly the count sees that it is one sheet. In PHerc. Paris 4, slices 13328-14448, more than a centimetre from the axis, it often does not, and has some 16 to 21 turns too many for every hundred. scrollturns and TurnLinks count right there ([how that was found](docs/results.md#correction)).
 * **It is not always ahead.** Two of three blind tests in PHerc. Paris 4 came out behind sheetwalk ([both are told](docs/results.md#blind-tests)).
 * **PHerc. 332 is not a blind test.** The settings of `--turns` were chosen on it, and the network that it asks has most likely learnt from fibres of that scroll, as for every program that asks it.
 
