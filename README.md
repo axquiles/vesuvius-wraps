@@ -1,7 +1,5 @@
 # AxWraps
 
-*Called `vesuvius-wraps` until version 1.1.0. The old address and the old command still work.*
-
 **It unrolls a whole Herculaneum scroll from its scan, with one command, on a desktop PC.** Every line of papyrus gets the number of the wrap that it is on, with one count for the whole scroll, and from those numbers it writes one flat surface per wrap. Nobody traces or marks anything, and no spiral fit comes first.
 
 ```sh
@@ -111,7 +109,7 @@ many paths that go around it. How much each kind of relation is believed was lea
 
 ## Status, licence and credits
 
-Started on 21 December 2026, public since the 25th, and worked on every day since. If it goes wrong on your scroll, please [open an issue](https://github.com/axquiles/AxWraps/issues): that is the quickest way to make it better.
+Started on 21 December 2026, public since the 25th, and worked on every day since. If it goes wrong on your scroll, please [open an issue](https://github.com/axquiles/AxWraps/issues): that is the quickest way to make it better. Until version 1.1.0 it was called `vesuvius-wraps`; the old address and the old command still work.
 
 The code is MIT, and all of it was written for this repository. The scans, predictions and annotations are from the [Vesuvius Challenge open data](https://scrollprize.org/data) (CC BY-NC 4.0, and so are the pictures in `docs/`). `surface` runs a network by Samir Lerognon (MIT), and `--turns` the team's winding surface model; two ideas come from [scrollturns](https://github.com/NikhilGogu/scrollturns) by Nikhil Gogu. The whole list: [docs/credits.md](docs/credits.md).
 
