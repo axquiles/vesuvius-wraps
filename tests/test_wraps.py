@@ -12,7 +12,7 @@ import torch
 from scipy.spatial import cKDTree
 from synthetic import crushed, directions, spiral, stack, to_zarr
 
-from axwraps import Axis, Wraps, cli, export, gaps, grain, passes, patches, sheets, solve, surface, tifxyz, turns, unroll, volume
+from axwraps import Axis, Wraps, cli, export, frame, gaps, grain, passes, patches, sheets, solve, surface, tifxyz, turns, unroll, volume
 from axwraps.axis import _Core, bends, estimate, through
 from axwraps.check import check
 from axwraps.join import join
@@ -242,6 +242,94 @@ def test_a_sheet_takes_the_lines_that_pass_by(tmp_path, monkeypatch):
         build(w, tmp_path / "none", processes=1, log=quiet)
 
 
+def test_a_sheet_ends_where_the_papyrus_is_broken():
+    """Sheets that lie on each other, 12 voxels apart, and one that goes over from the third to the eleventh between x = 400 and 480, as if its broken ends were joined there."""
+    from axwraps.sheets import _across
+    z = np.arange(0, 400, 5.0)
+    x = np.tile(np.arange(0, 1000, 5.0), (len(z), 1))
+    y = np.interp(x, [400, 480], [36, 132])
+    c = np.stack(np.meshgrid(np.arange(0, 400, 6.0), np.arange(0, 200, 12.0), np.arange(0, 1000, 6.0), indexing="ij"), -1).reshape(-1, 3)
+    tree, normal = cKDTree(c), np.tile(np.float32([0, 1, 0]), (len(c), 1))
+    usable = np.ones(x.shape, bool)
+    cut = _across(x, y, z, usable, tree, normal)
+    assert cut[:, (x[0] > 410) & (x[0] < 470)].all() and not cut[:, (x[0] < 340) | (x[0] > 540)].any()
+    assert not _across(x, np.full_like(y, 36), z, usable, tree, normal).any()                       # one that stays on its own
+    assert not _across(x, np.interp(x, [300, 700], [36, 60]), z, usable, tree, normal).any()        # one that comes slowly to the next but one: no break
+    assert not (_across(x, y, z, x < 440, tree, normal) & (x >= 440)).any()
+    x = np.tile(np.arange(600, 1600, 5.0), (len(z), 1))
+    cut = _across(x, np.full_like(x, 36), z, np.ones(x.shape, bool), tree, normal)                 # one that goes on where there is no papyrus any more
+    assert cut[:, x[0] > 1040].all() and not cut[:, x[0] < 1000].any()
+
+
+def test_an_island_in_a_hole_is_left_out():
+    """A piece with a hole, and in the hole a few places that hang together with nothing: they could lie anywhere on the plane."""
+    z, x = np.meshgrid(np.arange(60) * 10.0, np.arange(80) * 10.0, indexing="ij")
+    X = np.stack([x, 0.2 * x, z], -1)
+    use = np.ones(x.shape, bool)
+    use[15:45, 20:60] = False
+    ring = use.copy()
+    use[28:33, 37:42] = True
+    whole = sheets._in_one(use)
+    assert (whole == ring).all()
+    U, stretch = sheets.flatten(X, whole)
+    assert np.isfinite(U[ring]).all() and abs(stretch[0] - 1) < 0.01 and abs(stretch[2] - 1) < 0.01
+
+
+def test_the_angle_goes_on_across_a_corner_that_is_broken_off(monkeypatch):
+    """Rings around a core and an arm beside it that has lost its end, where every ring turned back. Nothing is left there that says how the angle goes on from one side of the arm to the other."""
+    pitch, core, corner, end = 12.0, np.array([484, 309]), np.array([310, 466]), np.array([298, 108])
+    y, x = np.meshgrid(np.arange(720.0), np.arange(800.0), indexing="ij")
+
+    def far(a, b):
+        t = np.clip(((y - a[0]) * (b - a)[0] + (x - a[1]) * (b - a)[1]) / ((b - a) @ (b - a)), 0, 1)
+        return np.hypot(y - a[0] - t * (b - a)[0], x - a[1] - t * (b - a)[1])
+    D = np.minimum(np.hypot(y - core[0], x - core[1]) - 60, np.minimum(far(core, corner), far(corner, end)) - 30)
+    n, g = np.round(D / pitch), np.stack(np.gradient(D), -1)
+    to_end = ((y - end[0]) * (end - corner)[0] + (x - end[1]) * (end - corner)[1]) / np.linalg.norm(end - corner)
+    q = np.argwhere((np.abs(D - n * pitch) < 0.5) & (n >= 0) & (n < 12) & (np.linalg.norm(g, axis=-1) > 0.7) & (to_end < -60))
+    normal, num = g[tuple(q.T)] / np.linalg.norm(g[tuple(q.T)], axis=1)[:, None], n[tuple(q.T)].astype(int)
+    zs = np.arange(-60, 200, 12.0)
+    m = len(q) * len(zs)
+    w = SimpleNamespace(main=np.ones(m, bool), confidence=np.ones(m), size=np.full(m, 96), wrap=np.tile(num, len(zs)), sense=1, flat=False, axis=Axis([(0, *core[::-1]), (200, *core[::-1])]),
+                        centre=np.column_stack([np.repeat(zs, len(q)), np.tile(q, (len(zs), 1))]), normal=np.tile(np.column_stack([np.zeros(len(q)), normal]), (len(zs), 1)))
+    side = (q - end) @ np.array([(end - corner)[1], -(end - corner)[0]]) / np.linalg.norm(end - corner)
+    last, gap = np.abs(to_end[tuple(q.T)] + 100) < 40, []
+    for rounds in (0, frame.ROUNDS):
+        monkeypatch.setattr(frame, "ROUNDS", rounds)
+        a = np.degrees(frame.follow(w, 0, 128, log=quiet)(np.column_stack([np.full(len(q), 60), q])))
+        both = [(a[last & (num == k) & (side > 0)], a[last & (num == k) & (side < 0)]) for k in range(2, 11)]
+        gap.append(np.median([max(u.min() - v.max(), v.min() - u.max()) for u, v in both]))
+    assert gap[0] < -20 and 5 < gap[1] < 60  # the two sides shared their angles, and now one begins after the other ends
+
+
+def test_a_hole_is_as_wide_as_in_the_sheet_beside_it():
+    """The corner that the outer sheets have lost takes as much room as the one of the last sheet that has it, and a little more, as those sheets are longer."""
+    from axwraps.picture import BINS, _missing
+    r, corner = 300.0 + 10 * np.arange(12), np.ones(BINS)
+    corner[40:44] = 3
+    true, some = r[:, None] * corner, np.ones((12, BINS), bool)
+    some[8:, 38:46] = False
+    k, s = np.arange(true.size), some.ravel()
+    wide = np.interp(k, k[s], true.ravel()[s]).reshape(true.shape)
+    assert wide[11, 38:46].sum() < 0.6 * true[11, 38:46].sum()
+    out = _missing(wide, some)
+    assert np.allclose(out[some], true[some]) and np.allclose(out[8:, 38:46].sum(1), true[8:, 38:46].sum(1), rtol=0.01)
+
+
+def test_air_is_not_painted():
+    """Papyrus of 120 with fibres, a hole of 50 in it, and a dark thread that is only one pixel wide."""
+    from axwraps.picture import PAPER, paint
+    rng = np.random.default_rng(0)
+    out, some = rng.normal(120, 12, (200, 300)).astype(np.float32), np.ones((200, 300), np.float32)
+    some[:, :20] = 0
+    yy, xx = np.ogrid[:200, :300]
+    hole = (yy - 90) ** 2 + (xx - 180) ** 2 < 25**2
+    out[hole], out[150] = 50, 60
+    white = (paint(out, some) == PAPER).all(-1)
+    assert white[:, :20].all() and white[hole].mean() > 0.95 and white[~hole & (some > 0)].mean() < 0.01
+    assert not (paint(np.full_like(out, 120), some)[:, 20:] == PAPER).all(-1).any()
+
+
 @pytest.mark.parametrize("sense", [1, -1])
 def test_a_gap_goes_to_the_scraps_of_its_line(sense):
     n, i, j = np.meshgrid(np.arange(6), np.arange(60), np.arange(sheets.NA), indexing="ij")
@@ -444,7 +532,7 @@ def test_join_reads_other_kinds_of_count(tmp_path):
     assert right(both, truth, both.main) > 0.97
 
 
-def test_the_orders_follow_each_other(solved, tmp_path):
+def test_the_orders_follow_each_other(solved, tmp_path, capsys):
     """``number`` takes what ``surface`` has written, by the name that was given to it, also when more has been added since."""
     sense, vol, axis, truth, _ = solved
     axis.save(tmp_path / "umbilicus.json")
@@ -457,10 +545,17 @@ def test_the_orders_follow_each_other(solved, tmp_path):
         w = Wraps.load(tmp_path / "w.npz")
         assert z - 40 < w.centre[:, 0].max() < z and right(w, truth, w.main) > 0.95
     n = f"{np.bincount(w.wrap[w.main] - w.wrap.min()).argmax() + w.wrap.min()}"
+    left = tmp_path / "4" / "w999" / "meta.json"  # a surface that an earlier run has left in the folder
+    left.parent.mkdir(parents=True)
+    left.write_text("{}")
+    os.utime(left, (0, 0))
     for k in ("1", "4"):  # the same sheet, on the grid of the prediction and on a scan four times finer
         cli.main(["sheets", f"{tmp_path / 'w.npz'}", f"{tmp_path / k}", "--wraps", n, "--step", "10", "--processes", "1", "--mesh-scale", k])
+    assert "from an earlier run, and not written again: w999." in capsys.readouterr().out
+    left.unlink()
+    left.parent.rmdir()
     (one, step), (four, wide) = (tifxyz.read(next((tmp_path / k).iterdir())) for k in "14")
-    assert abs(wide - 4 * step) < 1e-3 and four.shape == one.shape and np.nanmax(np.abs(four - 4 * one)) < 0.1
+    assert abs(wide - 4 * step) < 1e-3 and four.shape == one.shape and np.nanmax(np.abs(four - 4 * one - 1.5)) < 0.1  # the middle of a voxel stays its middle
     with pytest.raises(SystemExit):
         cli.main(["number"])
     assert "number" in subprocess.run([sys.executable, "-m", "axwraps", "--help"], capture_output=True, text=True).stdout
@@ -472,7 +567,7 @@ def test_the_scroll_in_one_picture(solved, tmp_path):
     build(w, tmp_path / "s", processes=1, at_once=1, mesh_scale=4.0, log=quiet)
     c = w.centre[w.main & (np.abs(w.centre[:, 0] - 90) < 4) & (np.abs(truth(w.centre) - 11) < 1)][0]
     scan = np.full(vol.shape, 140, np.uint8)
-    scan[tuple(slice(int(q) - 14, int(q) + 14) for q in c)] = 20  # a letter
+    scan[tuple(slice(int(q) - 14, int(q) + 14) for q in c)] = 230  # a letter, in ink with metal
     P, T, pixel, rows = picture(tmp_path / "s", tmp_path / "p.png", scan, width=700, log=quiet)
     ok = np.isfinite(T)
     d = np.round(T[ok]) - truth(P[ok])
@@ -491,7 +586,28 @@ def test_the_scroll_in_one_picture(solved, tmp_path):
     n = I.shape[1] - 80
     x, y = int(j * 5 / pixel), int(i * 5 / pixel)
     F = lambda x, y: I[rows[x // n][1] + y - rows[x // n][0], 40 + x % n]
-    assert F(x, y) < 330 < 420 < np.median([F(x + s, y) for s in (-60, -45, 45, 60)])
+    assert F(x, y) > 540 > 480 > np.median([F(x + s, y) for s in (-60, -45, 45, 60)])
+
+
+def test_the_pieces_of_a_broken_sheet_stay_in_their_place(solved, tmp_path):
+    """Every sheet in two pieces with a hole between them, and the smaller one askew on a grid of its own: in the picture all of them go on at the same height."""
+    sense, vol, axis, truth, w = solved
+    build(w, tmp_path / "s", processes=1, at_once=1, log=quiet)
+    for f in tifxyz.find([tmp_path / "s"]):
+        g, step = tifxyz.read(f)
+        t, meta = tifffile.imread(f / "turn.tif"), json.loads((f / "meta.json").read_text())
+        part = np.where(np.isfinite(g[..., 0]), t - meta["wrap"], np.nan)
+        for name, here, lean in ((f, part < 0.1, 0.0), (f.with_name(f.name + "b"), part > 0.2, 0.06)):
+            i, j = np.meshgrid(np.arange(-20, g.shape[0] + 20), np.arange(-20, g.shape[1] + 20), indexing="ij")
+            at = [q.astype(np.float32) for q in (j * np.cos(lean) - i * np.sin(lean), i * np.cos(lean) + j * np.sin(lean))]
+            one, two = (cv2.remap(np.where(here if q.ndim == 2 else here[..., None], q, np.nan).astype(np.float32), *at, cv2.INTER_LINEAR, borderValue=(np.nan,) * 4) for q in (g, t))
+            if np.isfinite(two).sum() > 200:
+                tifxyz.write(name, one, step, wrap=meta["wrap"], sense=sense)
+                for of in ("turn.tif", "along.tif"):
+                    tifxyz.put(name / of, two)
+    P, T, *_ = picture(tmp_path / "s", tmp_path / "p.png", vol, width=700, log=quiet)
+    z = P[..., 0] - np.arange(len(P))[:, None] * 5.0 * np.sign(np.nanmedian(np.diff(P[..., 0], axis=0)))
+    assert 0.5 < np.isfinite(T).mean() < 0.9 and np.nanpercentile(np.abs(z - np.nanmedian(z)), 95) < 20
 
 
 def test_one_order_for_all_of_it(tmp_path, monkeypatch):

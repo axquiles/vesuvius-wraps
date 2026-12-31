@@ -9,7 +9,7 @@ Six pieces that the team scanned in December 2026 (PHerc. 525, 608, 1482, 1585, 
 axwraps unroll https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc1592p/volumes/20261223090132-8.139um-1.6m-99keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr/0 flat/ --flat --z 5888 6912
 ```
 
-In these 1,024 slices of PHerc. 1592 it marks the sheets, counts 89 layers and writes each of them as a flat surface, 246 cm² in all, in 36 minutes. [PHYLLO](https://github.com/AndreasHad04/herculaneum-stacks) has taken all of these pieces apart, whole and by other means, and says how many faults it has.
+In these 1,024 slices of PHerc. 1592 it marks the sheets, counts 89 layers and writes each of them as a flat surface, 238 cm² in all, in 36 minutes. [PHYLLO](https://github.com/AndreasHad04/herculaneum-stacks) has taken all of these pieces apart, whole and by other means, and says how many faults it has.
 Of the points of its 91 layers in these slices 87.5% lie, layer by layer, on a single one of ours (`check`; in the layer in the middle 94%); its author finds 89% between it and the surfaces of Forrest McDonald. Where two of them part, either can be wrong.
 
 ![A slice of PHerc. 1592 with every line in the colour of its layer, its 89 layers one after the other, and one of them enlarged](flat.jpg)

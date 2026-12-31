@@ -15,14 +15,14 @@ axwraps unroll PHerc0139 first/ --volume 20250728140407 --z 4864 5376 --quick
 ```
 [1 of 3] axwraps number --scroll PHerc0139 --volume 20250728140407 --z 4864 5376 --processes 6 -o first/wraps.npz
   ...
-  winding direction: -1 (ACW); the other one costs 3.89% more, 16.9 sigma
+  winding direction: -1 (ACW); the other one costs 3.87% more, 16.8 sigma
   ...
 first/wraps.npz: 476409 patches, wraps -61 to 61
 [2 of 3] axwraps sheets first/wraps.npz first/sheets --mesh-scale 1 --processes 6
   ...
 [3 of 3] axwraps picture first/sheets first/unrolled.jpg
-  143 surfaces on one table: 1116570 x 795 voxels, 23 s; 35 rows, a pixel of the picture is 10.6 voxels
-first/unrolled.jpg: 3080 x 3807 pixels, 67 s
+  145 surfaces on one table: 1120535 x 755 voxels, 33 s; 35 rows, a pixel of the picture is 10.7 voxels
+first/unrolled.jpg: 3080 x 3781 pixels, 77 s
 first/unrolled.jpg: the scroll unrolled
 first/sheets: one surface for every wrap (tifxyz)
 first/wraps.npz: the wrap of every line, for ``draw``, ``check``, ``join`` and ``export``
@@ -47,7 +47,7 @@ axwraps number --scroll PHerc0139 --volume 20250728140407 --z 4864 5376 -o wraps
 ```
   winding direction: -1 (ACW); the other one costs 3.87% more, 16.8 sigma
   ...
-  polished 496 patches; broken relations 1.50%; wraps -61 to 61
+  polished 436 patches; broken relations 1.50%; wraps -61 to 61
 wraps.npz: 476409 patches, wraps -61 to 61
 ```
 
@@ -78,9 +78,9 @@ axwraps sheets wraps.npz sheets/ --wraps -21 -20
 
 ```
   ...
-  w-21: 140 x 1098 points, 2.8 Mvoxel, 90% on the prediction, stretch [0.98, 1.0, 1.021]
-  w-21b: 111 x 246 points, 0.6 Mvoxel, 96% on the prediction, stretch [0.987, 1.0, 1.012]; 79 s
-  w-20: 145 x 1475 points, 3.8 Mvoxel, 95% on the prediction, stretch [0.983, 1.0, 1.018]; 79 s
+  w-21: 141 x 1100 points, 2.8 Mvoxel, 91% on the prediction, stretch [0.981, 1.0, 1.021]
+  w-21b: 111 x 244 points, 0.6 Mvoxel, 97% on the prediction, stretch [0.987, 1.0, 1.011]; 82 s
+  w-20: 145 x 1475 points, 3.8 Mvoxel, 95% on the prediction, stretch [0.983, 1.0, 1.018]; 83 s
 ```
 
 Every folder is a tifxyz surface, and without `--wraps` it writes all of them. A wrap that is torn comes in pieces (`w-21`, `w-21b`). *On the prediction* is the part where a line was seen; the rest is filled in between, and `seen.npz` says which points those are.
@@ -133,7 +133,7 @@ axwraps export wraps.npz spiral-inputs/
 ```
 
 ```
-spiral-inputs: winding_inference (23609 rays, 262744 crossings), relative_windings.json, umbilicus.json
+spiral-inputs: winding_inference (23595 rays, 262457 crossings), relative_windings.json, umbilicus.json
 ```
 
 In the manifest that `fit_spiral.py --inputs` reads, with paths relative to the manifest:

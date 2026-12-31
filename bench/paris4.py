@@ -89,7 +89,7 @@ class Surfaces:
         import tifffile
         P, N, T = [], [], []
         for f in tifxyz.find([folder]):
-            g = tifxyz.read(f)[0][..., ::-1] * scale
+            g = tifxyz.scaled(tifxyz.read(f)[0][..., ::-1], scale)
             u, v = (np.where(np.isfinite(a), a, b) for a, b in ((self._step(g, k), self._step(g[::-1, ::-1], k)[::-1, ::-1] * -1) for k in (0, 1)))
             n = np.cross(u, v)
             n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)

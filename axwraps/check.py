@@ -130,7 +130,7 @@ def check(wraps, meshes, out=None, reach=5, processes=6, least_confidence=0.0, m
     items = []
     for f in tifxyz.find(meshes):
         G, step = tifxyz.read(f)
-        G *= mesh_scale
+        G = tifxyz.scaled(G, mesh_scale)
         ok = np.isfinite(G).all(-1)
         if ((G[ok][:, 2] >= lo[0]) & (G[ok][:, 2] < hi[0])).sum() >= 300:
             items.append((f.name, G, ok, step * mesh_scale))

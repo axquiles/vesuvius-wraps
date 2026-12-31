@@ -1,5 +1,29 @@
 # What changed
 
+## 1.2.1
+
+**A sheet ends where the papyrus is broken.** Crushed scrolls have lost their corners in many places. The sheets come to the break, end there, and go on behind it, and `sheets` used to fill that in like any other gap: straight across, through all the sheets that lie in between. In the picture it looked like the grain of wood, at the same place of every turn. No papyrus goes through its neighbours. So now every place of a sheet is held against the lines around it, whatever their number: where more than 30% of those that it touches run across it and not along it, or where there is none within a quarter of a millimetre, the sheet ends, and it goes on where it is back on its own line.
+
+**Both sides of a broken corner.** Behind the break the same papyrus was often lost. Nothing says how far it is from one end of a sheet to the other, so the two sides, which lie back to back there, got the same angles along the turn, and a table that has room for one place at each angle mixed them. Now such corners are found, by the faces that look the other way round, and the angle goes on across them by as much as the two ends are apart; each is tried, and kept only if with it more of the papyrus falls into its place. In the picture the gap is as wide as the same corner in the nearest sheet that still has it, the pieces on both sides stay at the same height, and where the scan shows only air nothing is painted.
+
+![A broken corner of PHerc. MANB, with the sheets of 1.2.0 and of 1.2.1](broken.jpg)
+
+| | surface that runs across other sheets: 1.2.0 | 1.2.1 | papyrus with a number that lies on its sheet: 1.2.0 | 1.2.1 |
+|---|---|---|---|---|
+| PHerc. 800, slices 11520-12544 | 6.0% | 0.6% | 84.7% | 83.6% |
+| PHerc. MANB, slices 8832-9344 | 7.0% | 0.6% | 79.1% | 82.3% |
+| PHerc. 332, all of it | 2.2% | 0.6% | 91.6% | 91.3% |
+
+In PHerc. 800, where most had to be cut, the cut also costs a point of the papyrus that was in its place: beside a break some good lines are left out with the bad ones (and on the sheet of another number lie 6.2% now, 7.9% before). TurnLinks has 2.0% in the first column of PHerc. 800. `bench/across.py` asks it of any surface ([how](measurements.md#broken-corners)). On the lines and fibres that people followed the sheets are as good as before: 85.0% of the points in PHerc. Paris 4 (85.2% in 1.2.0), and in PHerc. 332, from one and the same count, 83.8% on the 172 fibres (83.8%) and 92.7% on the 51 lines (91.5%). (What the lines gain is the half voxel below.) Two of the four figures of the team's benchmark of that scroll, asked for the same count, get a little worse: the patches from 81.8% to 81.1%, and the fibres on a wrong winding from 15.0% to 15.5%; the two of the lines get better, from 77.0% to 79.3% and from 92.7% to 93.7%. ([the table](measurements.md#the-four-figures-by-which-the-team-judges-its-spiral-fits))
+
+**Half a voxel.** `--mesh-scale 4`, which `unroll` uses for scans that are four times finer, multiplied the coordinates by four and left out that the middle of a voxel is not its corner. The sheets lay 1.5 voxels of the whole scan, 3.6 micrometres, too far towards 0 along every axis. Now they do not, and `meta.json` says so (`mesh_offset`); `check`, `picture` and the scripts in `bench/` read the old files as they are.
+
+**Up to eight pieces of a wrap** are written instead of four. A twisted scrap from the core that would lie more than a thousand voxels above or below the sheets beside it is left out of the picture, which it only made taller; the log says so, and the scrap is written as a surface all the same. And a few places that hang together with nothing, alone in a hole of a sheet, are left out of the surface: laid flat they could land anywhere, and now and then the program stopped there (`Factor is exactly singular`).
+
+**A correction.** Version 1.2.0 said that scrollturns and TurnLinks pass over sheets in PHerc. Paris 4. They do not. More than a centimetre from the axis it is AxWraps that is wrong there: it has some 16 to 21 turns too many for every hundred, because it often takes a sheet that has come apart for two ([how that was found](results.md#correction)). In PHerc. 211, 800 and 1447 what was said of TurnLinks holds, by another way of asking as well: `bench/weight.py` weighs the papyrus, and `bench/layers.py` can be asked near the axis and far from it one at a time (`--from-axis`).
+
+The numbers are those of 1.2.0: `surface`, `number` and `join` have not changed, so those turns are still there; they are the next thing to put right. To get the new sheets from an old run, delete `sheets/`, `gaps/` and `unrolled.jpg` in its folder and give the same command again.
+
 ## 1.2.0
 
 **All of it with one command (`unroll`).** `axwraps unroll PHerc0332 folder/` goes from the scan to the whole scroll unrolled. It runs `surface`, `number --turns`, `sheets --turns` and `picture`, prints each of them first as anybody would type it, and goes on where it was stopped.

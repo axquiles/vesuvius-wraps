@@ -90,7 +90,7 @@ five to six hours. scrollturns gives two hours for that scroll, and sheetwalk tw
 * **Maps** (`check -o`): per surface, `<name>.wrap.tif`, on the grid of the surface: 0 on its main wrap, ±n on another one, -9999 where no line is near; and the same as a picture.
 * **Sheets**: tifxyz (`x.tif`, `y.tif`, `z.tif`, `meta.json`) with a point every 5 voxels (`--step`), written face towards the axis, and `turn.tif` with the winding coordinate of every point: the wrap plus the part of the turn that has been made, so that it goes on
   evenly from one wrap to the next. The surfaces of other programs carry the same file, and `bench/held.py` measures them all alike. The coordinates are voxels of the surface prediction. For the scans at 2.4 µm that one is made on their level 2: `--mesh-scale 4` writes the
-  sheets on the full scan.
+  sheets on the full scan (the middle of voxel *i* is 4 *i* + 1.5 there; `meta.json` has both numbers, `mesh_scale` and `mesh_offset`). `along.tif` is the same as `turn.tif` with the angle that the program itself uses: it goes on evenly where a sheet turns back at a corner, and `picture` lays the pieces out by it.
 * **In VC3D**: the object store of the team takes the sheets, the relative windings and the umbilicus (*Import from Folder*, or `vc_object_ingest`) without a problem reported, and `vc_render_tifxyz` draws the sheets as they are.
 * **Spiral-fit inputs**: `winding_inference/` (type `winding_inference_crossings`), `relative_windings.json` (VC3D point collections), `umbilicus.json`. Winding direction +1 is `spiral_outward_sense: CW`, -1 is `ACW`.
 

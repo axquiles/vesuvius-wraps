@@ -1,6 +1,6 @@
 """Too many sheets in a count, or too few? The fibres of the papyrus tell, in any scroll, also where nobody has marked anything.
 
-    python bench/layers.py wraps.npz AxWraps=sheets [NAME=FOLDER*0.25 ...] [--places 60] [--seed 30] [--scan PATH_OR_URL]
+    python bench/layers.py wraps.npz AxWraps=sheets [NAME=FOLDER*0.25 ...] [--places 60] [--from-axis R0 R1] [--seed 30] [--scan PATH_OR_URL]
 
 * wraps.npz: what `axwraps number` or `unroll` wrote for the region. The places are picked at random in its papyrus, outside of the core, and the axis is taken from it
 * NAME=FOLDER: the unrolled sheets of a program, tifxyz with the winding at every point (turn.tif): what `axwraps sheets` leaves, and what scrollturns and the spiral fits leave. *0.25 when
@@ -10,8 +10,10 @@ A sheet of papyrus is two layers of strips, glued one on the other: in one the f
 the fibres lie along the wrap once for every sheet. At every place the stack is laid flat, 260 voxels square (2.5 mm) and some ten sheets deep. Every half voxel deeper the scan is asked which way the
 fibres run there, and every time that they turn to lie along the wrap counts as a layer. From the first layer of a place to the last one every program is asked how many sheets there are in between, by its numbers.
 
-With a count that is right there is about one layer for every sheet; with one that passes over sheets there are more, and with one that takes a sheet for two there are fewer. How many are seen depends
-on --least, so compare programs with one setting, and on one scroll. All of them are asked at the same places and for the same layers. The ranges are 90% intervals over the places, drawn again 2,000 times.
+A count that passes over sheets has more layers for every sheet than one that is right, and a count that takes a sheet for two has fewer. How many a right one has depends on --least and on the scroll: 1.0 in
+PHerc. 332 and 1.1 in PHerc. Paris 4. So compare programs with one setting and on one scroll, and near the axis and far from it one at a time (--from-axis): a mean over all of it can come out right for a count
+that is not, as it did in Paris 4. bench/weight.py asks the same question in another way. All programs are asked at the same places and for the same layers. The ranges are 90% intervals over the places, drawn again
+2,000 times.
 """
 import argparse
 import json
@@ -126,13 +128,16 @@ def main():
     p.add_argument("wraps")
     p.add_argument("sheets", nargs="+", metavar="NAME=FOLDER")
     p.add_argument("--places", type=int, default=60)
+    p.add_argument("--from-axis", type=float, nargs=2, metavar=("R0", "R1"), help="only places that are so many voxels from the axis (otherwise everywhere but in the core)")
     p.add_argument("--seed", type=int, default=30)
     p.add_argument("--scan")
     p.add_argument("--least", type=float, default=0.015, help="how much more than on both sides of it the fibres have to lie along the wrap for a layer; from -1, all of them upright, to 1, all of them along the wrap")
     a = p.parse_args()
     w = Wraps.load(a.wraps)
     c, (z0, z1) = w.centre, (w.box[0][0], w.box[1][0])
-    inside = np.flatnonzero(turns.outside(w) & (c[:, 0] > z0 + 224) & (c[:, 0] < z1 - 224))
+    x, y = w.axis(c[:, 0])
+    r = np.hypot(c[:, 2] - x, c[:, 1] - y)
+    inside = np.flatnonzero(((r > a.from_axis[0]) & (r < a.from_axis[1]) if a.from_axis else turns.outside(w)) & (c[:, 0] > z0 + 224) & (c[:, 0] < z1 - 224))
     places = c[np.random.default_rng(a.seed).choice(inside, a.places, replace=False)].astype(float)
     scan = Volume(str(surface.scan_for(w.path, a.scan)), cache=None)
     names = [q.split("=", 1)[0] for q in a.sheets]

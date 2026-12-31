@@ -8,5 +8,5 @@ from .axis import Axis
 from .region import Wraps
 from .volume import Volume, open_volume
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 __all__ = ["Axis", "Volume", "Wraps", "open_volume"]

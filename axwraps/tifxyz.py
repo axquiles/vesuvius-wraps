@@ -17,6 +17,16 @@ def read(folder) -> tuple[np.ndarray, float]:
     return g, 1 / float(meta.get("scale", [0.05])[0])
 
 
+def scaled(points, by):
+    """Points of one level of a scan in the voxels of another one, ``by`` times finer. A whole number is the middle of a voxel, so the first voxel of the coarser level, 0, lies at (by - 1) / 2."""
+    return points if by == 1 else points * np.float32(by) + np.float32((by - 1) / 2)
+
+
+def own(points, meta):
+    """The points of a sheet of this program in the voxels that it was numbered in: without what ``--mesh-scale`` did to them (versions before 1.2.1 left out the half voxels)."""
+    return (points - np.float32(meta.get("mesh_offset", 0))) / np.float32(meta.get("mesh_scale", 1))
+
+
 def write(folder, points, step=10, **meta):
     import tifffile
     f = Path(folder)

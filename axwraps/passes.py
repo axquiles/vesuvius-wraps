@@ -136,19 +136,21 @@ def _cross(F, size, step, grid, low, corner, centre, up, first, add, sure, X, Y,
     return out, how, way
 
 
-def ask(R, V, usable, wraps, n0, zc, along, scan, folder, net=None, log=print):
+def ask(R, V, usable, wraps, n0, zc, along, scan, folder, net=None, log=print, field=None):
     """What the network has where nothing was seen, as lines for ``gaps.pull``: place in the table, voxels, x and y seen from the axis; and the places whose line is let go.
     ``n0``, ``zc``, ``along``: the first wrap of the table, the height of every row and the angle of every column; ``scan``: the level of the scan that the lines are measured in
-    (path, URL or array). What was found is kept in the ``folder``, one file for each layer of cubes, and is not looked for again."""
+    (path, URL or array). What was found is kept in the ``folder``, one file for each layer of cubes, and is not looked for again, as long as the angle is the same: ``field``, that of
+    ``frame.follow``."""
     from .turnnet import TurnNet
     t0, (nn, nz, na), folder, side = time.time(), V.shape, Path(folder), (net or TurnNet).side
     volume = open_volume(scan) if isinstance(scan, np.ndarray) else Volume(scan, cache=None)
     size = round(side / ZOOM)
     step, along, (ex, ey) = size - 3 * EDGE, (along / (2 * np.pi)).astype(np.float32), (q.astype(np.float32) for q in wraps.axis(zc))
     folder.mkdir(parents=True, exist_ok=True)
-    about = np.array([n0, nn, nz, na, zc[0], along[0], zlib.crc32(np.ascontiguousarray(wraps.K)), zlib.crc32(np.ascontiguousarray(wraps.wrap))])
+    about = np.array([n0, nn, nz, na, zc[0], along[0], zlib.crc32(np.ascontiguousarray(wraps.K)), zlib.crc32(np.ascontiguousarray(wraps.wrap)),
+                      0 if field is None else np.round(np.abs(field).sum())])
     if (folder / "about.npy").exists() and not np.array_equal(np.load(folder / "about.npy"), about):
-        raise SystemExit(f"{folder} has the answers for other wraps, another region or other numbers: give the name of a new folder")
+        raise SystemExit(f"{folder} has the answers for other wraps, another region or other numbers, or from an older version: delete it, or give the name of a new folder")
     np.save(folder / "about.npy", about)
     layer, ours = np.floor((zc - EDGE) / step).astype(int), V.any((1, 2))
     # the lines within AROUND voxels say which number is which, the nearer ones more

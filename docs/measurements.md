@@ -72,14 +72,14 @@ That goes for scrollturns and for Forrest's unwraps too, which ask the same netw
 
 | | lines | `sheets --turns` | `sheets` | scrollturns 0.1.0 | VOLUTA | sheetwalk 1.1.0 | Forrest, 24 December | Forrest, 29 December |
 |---|---|---|---|---|---|---|---|---|
-| PHerc. Paris 4, slices 13360-14416, the team's evaluation fibres, *nothing was chosen on them* | 313 | 85.2% (83.8-86.6) | 84.3% (82.9-85.6) | 67.4% (64.8-69.9) | 64.1% (61.0-67.1) | 62.3% (60.4-64.1) | | |
-| the same, at 6 voxels instead of 4 | | 90.1% | 89.7% | 73.6% | 71.4% | 75.7% | | |
-| PHerc. 332, whole, the 51 lines | 51 | 92.7% (92.3-93.2) | 91.7% (91.2-92.2) | 88.8% (88.1-89.5) | 85.2% | 68.5% | 80.9% (79.9-81.9) | 85.0% (84.1-85.9) |
-| PHerc. 332, whole, the 172 fibres of the anchors | 172 | 85.2% (83.3-87.0) | 83.4% (81.4-85.3) | 82.9% (80.9-84.7) | | | 73.5% (70.8-76.2) | 66.7% (63.9-69.4) |
-| PHerc. 332, whole, the 22 fibres that the team holds out, *read twice, see below* | 22 | 87.5% (82.5-91.3) | 86.0% (81.1-89.9) | 84.9% (80.3-88.8) | | | 78.3% (71.8-84.0) | 66.6% (60.7-72.5) |
-| the same, at 6 voxels instead of 4 | | 92.4% | 91.5% | 90.1% (86.7-93.2) | | | 83.8% | 77.6% |
+| PHerc. Paris 4, slices 13360-14416, the team's evaluation fibres, *nothing was chosen on them* | 313 | 85.0% (83.6-86.4) | 84.3% (82.9-85.6) | 67.4% (64.8-69.9) | 64.1% (61.0-67.1) | 62.3% (60.4-64.1) | | |
+| the same, at 6 voxels instead of 4 | | 89.9% | 89.7% | 73.6% | 71.4% | 75.7% | | |
+| PHerc. 332, whole, the 51 lines | 51 | 92.7% (92.2-93.2) | 91.7% (91.2-92.2) | 88.8% (88.1-89.5) | 85.2% | 68.5% | 80.9% (79.9-81.9) | 85.0% (84.1-85.9) |
+| PHerc. 332, whole, the 172 fibres of the anchors | 172 | 83.8% (81.7-85.7) | 83.4% (81.4-85.3) | 82.9% (80.9-84.7) | | | 73.5% (70.8-76.2) | 66.7% (63.9-69.4) |
+| PHerc. 332, whole, the 22 fibres that the team holds out, *read four times, see below* | 22 | 87.0% (82.1-90.8) | 86.0% (81.1-89.9) | 84.9% (80.3-88.8) | | | 78.3% (71.8-84.0) | 66.6% (60.7-72.5) |
+| the same, at 6 voxels instead of 4 | | 92.1% | 91.5% | 90.1% (86.7-93.2) | | | 83.8% | 77.6% |
 
-In PHerc. Paris 4 our surfaces are what `unroll` writes for slices 13328-14448; the column `sheets` is the same count, cut out without asking the network. The sheets of the others were taken as they are published. sheetwalk's and VOLUTA's have no winding at every point: it was worked out from the number in their names and the angle.
+The column `sheets --turns` is version 1.2.1; the column `sheets`, 1.2.0 without asking the network. In PHerc. Paris 4 our surfaces are what `unroll` writes for slices 13328-14448, and both columns are the same count; in PHerc. 332 the first one is what a single `unroll` of the whole scroll leaves, and the other an earlier count, see [below](#how-to-repeat-them). The sheets of the others were taken as they are published. sheetwalk's and VOLUTA's have no winding at every point: it was worked out from the number in their names and the angle.
 At other heights of PHerc. Paris 4 this was not measured, and the whole of our sheets there does not exist: the other three publish the entire scroll. In PHerc. 332, VOLUTA's and sheetwalk's numbers are the ones that scrollturns published, by the same rule; the others were measured here.
 Forrest calls the unwrap of 29 December preliminary. It has 57 turns where that of 24 December has 65, and its notes leave open which count is right: the anchors, which go up to winding 64.5, say 65. It comes as strips of many turns; they were cut into single turns for this, by the angle around his centre line.
 
@@ -100,10 +100,12 @@ without them, 83.4% when the sheets are drawn to the scraps of their lines, and 
 |---|---|---|---|---|---|---|
 | gaps filled along the layers, with the lines that pass by | 68.4 | 90.6 | 95.7 | 65.1 | 81.6 | 88.0 |
 | and drawn to the scraps of their lines: `sheets` | 70.2 | 91.7 | 96.3 | 67.7 | 83.4 | 89.0 |
-| and to where the network has them: `sheets --turns` | 71.5 | 92.7 | 96.8 | 69.8 | 85.2 | 90.2 |
+| and to where the network has them: `sheets --turns`, as 1.2.0 left it | 71.5 | 92.7 | 96.8 | 69.8 | 85.2 | 90.2 |
+| *another count, all of it with one `unroll`:* `sheets --turns` of 1.2.0 | 67.5 | 91.5 | 96.3 | 68.9 | 83.8 | 89.0 |
+| ... and of 1.2.1 | 71.5 | 92.7 | 96.7 | 69.0 | 83.8 | 89.0 |
 | scrollturns | 65.9 | 88.8 | 93.3 | 66.7 | 82.9 | 88.3 |
 
-The 22 fibres that the team holds out had been read once, with the sheets of the first row: 84.1% within 4 voxels and 90.7% within 6. They were read a second time, once more at the very end, with the sheets of the other two rows; nothing was chosen on them either time.
+The 22 fibres that the team holds out had been read once, with the sheets of the first row: 84.1% within 4 voxels and 90.7% within 6. They were read a second time, once more at the very end, with the sheets of the other two rows; nothing was chosen on them either time. A third time they were read for the table of the team, and a fourth time with the sheets of 1.2.1, after it had been decided by the other rows that these would be published.
 
 Does this hold in another scroll? With everything already chosen, on slices 15136-16096 of PHerc. Paris 4, 248 evaluation fibres, one and the same count cut out in several ways:
 
@@ -114,7 +116,7 @@ Does this hold in another scroll? With everything already chosen, on slices 1513
 | and drawn to the scraps of their lines: `sheets` | 62.9 | 78.2 | 84.1 |
 | scrollturns | 56.1 | 74.9 | 81.1 |
 
-What the network adds in this scroll is in the first row of the table above, on slices where nothing was chosen: 84.3% without it, 85.2% with it.
+What the network adds in this scroll is in the first row of the table above, on slices where nothing was chosen: 84.3% without it, 85.2% with it (in 1.2.0).
 
 The network has most likely learnt from fibres of PHerc. 332 (the settings in its checkpoint name a set `s3_sd2_traced`, and Scroll 3 is PHerc. 332); whether also from PHerc. Paris 4, they do not say. So the rows with `--turns` are no proof for a scroll that it has never seen. The same goes for scrollturns and for Forrest's unwraps, which ask it too.
 
@@ -126,13 +128,15 @@ MIT): between two of them the winding of a point follows from the distances to b
 
 | PHerc. 332, whole | lines: within 1/4 winding | within 1/2 | patches: area on one winding | fibres: points on a wrong winding, mean of the fibres | of all their points |
 |---|---|---|---|---|---|
-| `unroll` | **79.4%** (78.2-80.6) | **93.7%** (93.0-94.3) | 81.0% (79.8-82.1) | **14.3%** (8.6-21.9) | **12.1%** (6.5-20.1) |
-| the same count, `sheets` without the network | 78.5% (77.4-79.7) | 93.1% (92.4-93.8) | 81.9% (80.9-82.9) | 16.9% (10.5-24.6) | 13.8% (8.0-21.9) |
-| the sheets of the first row, moved onto the nearest line of the published prediction, by up to 38 µm | 70.6% (69.6-71.7) | 91.4% (90.7-92.2) | 86.3% (85.3-87.4) | 19.1% (13.1-26.4) | 15.5% (9.8-23.5) |
+| `unroll` | **79.3%** (78.3-80.3) | **93.7%** (93.1-94.3) | 81.1% (80.0-82.1) | 15.5% (9.7-23.0) | 12.8% (7.1-20.9) |
+| 1.2.0, the same count | 77.0% (75.9-78.0) | 92.7% (92.1-93.3) | 81.8% (80.7-82.8) | 15.0% (9.2-22.5) | 12.2% (6.6-20.3) |
+| 1.2.0, an earlier count | 79.4% (78.2-80.6) | 93.7% (93.0-94.3) | 81.0% (79.8-82.1) | 14.3% (8.6-21.9) | 12.1% (6.5-20.1) |
+| that count, `sheets` without the network | 78.5% (77.4-79.7) | 93.1% (92.4-93.8) | 81.9% (80.9-82.9) | 16.9% (10.5-24.6) | 13.8% (8.0-21.9) |
+| the sheets of the third row, moved onto the nearest line of the published prediction, by up to 38 µm | 70.6% (69.6-71.7) | 91.4% (90.7-92.2) | 86.3% (85.3-87.4) | 19.1% (13.1-26.4) | 15.5% (9.8-23.5) |
 | scrollturns 0.1.0 | 75.4% (74.1-76.7) | 91.6% (90.9-92.4) | 81.6% (80.4-82.9) | 15.0% (9.3-22.7) | 13.3% (7.3-21.5) |
 | Forrest's unwrap of 24 December | 71.5% (70.3-72.7) | 87.0% (86.4-87.7) | 79.2% (77.8-80.5) | 49.5% (35.3-63.6) | 35.5% (21.1-51.9) |
 | Forrest's unwrap of 29 December | 73.7% (72.4-74.9) | 91.7% (91.0-92.4) | **86.9%** (85.6-88.0) | 79.8% (67.7-90.7) | 73.5% (57.1-88.8) |
-| *the lines moved back onto the papyrus (see below):* `unroll` | 80.7% (79.7-81.7) | 94.2% (93.6-94.8) | | | |
+| *the lines moved back onto the papyrus (see below):* `unroll` | 80.5% (79.5-81.4) | 94.0% (93.4-94.6) | | | |
 | scrollturns 0.1.0 | 80.6% (79.7-81.5) | 93.2% (92.6-93.7) | | | |
 | Forrest's unwrap of 24 December | 76.1% (75.2-77.1) | 88.1% (87.6-88.7) | | | |
 | Forrest's unwrap of 29 December | 74.2% (72.8-75.5) | 91.6% (90.7-92.4) | | | |
@@ -145,13 +149,13 @@ MIT): between two of them the winding of a point follows from the distances to b
 | sheetwalk | 56.5% | 81.7% | 88.1% | 61.4% | 46.3% |
 | TurnLinks: the surfaces of scrollturns, corrected with 244 fibres that people traced | 75.5% | 93.1% | 82.4% | 11.5% | 9.7% |
 
-Against scrollturns, point by point: +4.0 (+3.5 to +4.5) and +2.1 (+1.6 to +2.5) on the lines, -0.7 (-1.3 to 0.0) on the patches, and on the fibres 0.7 fewer on a wrong winding (from 2.0 fewer to 0.6 more).
+The first row against scrollturns, point by point: +3.9 (+3.3 to +4.5) and +2.1 (+1.5 to +2.7) on the lines, -0.5 (-1.2 to +0.2) on the patches, and on the fibres 0.5 more on a wrong winding (from 0.9 fewer to 1.9 more). Against the second row, the same count with the sheets of 1.2.0: +2.4 (+2.2 to +2.6) and +1.0 (+0.8 to +1.2) on the lines, where the half voxel helps; -0.7 (-0.9 to -0.5) on the patches, and on the fibres 0.5 more on a wrong winding (0.0 to 1.0).
 
-**The 51 lines lie beside the papyrus.** Junlong Shen [found](https://github.com/protonjls/villa/tree/pherc0332-slice-line-offset), from the scan alone, that every one of them is about 1.9 voxels (18 µm) too far in y and half a voxel in x; the fibres are in their place. The surfaces say the same: those of scrollturns, and ours, fit the lines best when these are moved to that side, and the fibres best when nothing is moved. So the lines were asked once more, moved by what he gives: four rows of the table. AxWraps minus scrollturns is then +0.1 (-0.4 to +0.6) within a quarter of a winding and +1.0 (+0.6 to +1.5) within half of one. All other figures here have the lines as the team publishes them. A shift of two voxels does not matter within half a winding, nor for the count.
+**The 51 lines lie beside the papyrus.** Junlong Shen [found](https://github.com/protonjls/villa/tree/pherc0332-slice-line-offset), from the scan alone, that every one of them is about 1.9 voxels (18 µm) too far in y and half a voxel in x; the fibres are in their place. The surfaces say the same: those of scrollturns, and ours, fit the lines best when these are moved to that side, and the fibres best when nothing is moved. So the lines were asked once more, moved by what he gives: four rows of the table. AxWraps minus scrollturns is then -0.1 (-0.7 to +0.4) within a quarter of a winding and +0.9 (+0.3 to +1.4) within half of one. All other figures here have the lines as the team publishes them. A shift of two voxels does not matter within half a winding, nor for the count.
 
-The patches were grown by a program on the published surface prediction, and the unrolls that start from it do best on them. 94% of their points lie within 19 µm of the middle of one of its lines, 72% within 10; for the lines that `surface` marks it is 52 and 28%. So the sheets were moved onto the published lines, to see what it does: the third row of the table. The patches gain 5.3 points and everything that people drew or followed in the scan itself loses; of the points of the 172 fibres 79.8% are then held within 38 µm of the sheet of their turn, instead of 85.2, and of those of the 51 lines 86.4 instead of 92.7. The sheets that are published have not been moved. Junlong Shen has met the same from the other side: with the patches of the team moved [onto the crests of its winding model](https://github.com/protonjls/villa/tree/pherc0332-flow-resolution/wsm_v3/patch_snap) a spiral fit has more of the lines within a quarter of a winding (60.5 to 64.0%) and a lower score on the held-out patches (76 to 73%). One of the 22 fibres (windings 6.4 to 11.3) lies inside the join in the core, where every program without marks is a turn off (see above): 96.8% of its points are on a wrong winding, 99.4% in scrollturns. Without that one the means are 10.4% and 11.0%.
+The patches were grown by a program on the published surface prediction, and the unrolls that start from it do best on them. 94% of their points lie within 19 µm of the middle of one of its lines, 72% within 10; for the lines that `surface` marks it is 52 and 28%. So the sheets were moved onto the published lines, to see what it does: the fifth row of the table. The patches gain 5.3 points and everything that people drew or followed in the scan itself loses; of the points of the 172 fibres 79.8% are then held within 38 µm of the sheet of their turn, instead of 85.2, and of those of the 51 lines 86.4 instead of 92.7. The sheets that are published have not been moved. Junlong Shen has met the same from the other side: with the patches of the team moved [onto the crests of its winding model](https://github.com/protonjls/villa/tree/pherc0332-flow-resolution/wsm_v3/patch_snap) a spiral fit has more of the lines within a quarter of a winding (60.5 to 64.0%) and a lower score on the held-out patches (76 to 73%). One of the 22 fibres (windings 6.4 to 11.3) lies inside the join in the core, where every program without marks is a turn off (see above): 97.5% of its points are on a wrong winding, 99.4% in scrollturns. Without that one the means are 11.6% and 11.0%.
 
-This was asked on 30 December, the day after the sheets were finished, and nothing was changed since. The patches had never been looked at; the 22 fibres were read for the third time, and nothing was ever chosen on them. The lines are the ones of the tables above, and not blind. And the network that `--turns` asks has most likely learnt from fibres of this scroll, as said above; the fits of the team do not ask it.
+This was asked on 30 December, the day after the sheets of 1.2.0 were finished, and once more with those of 1.2.1. The patches had never been looked at; the 22 fibres were read for the third time, and nothing was ever chosen on them. The lines are the ones of the tables above, and not blind. And the network that `--turns` asks has most likely learnt from fibres of this scroll, as said above; the fits of the team do not ask it.
 
 ### The rule of the other programs, and why our sheets stay where they are
 
@@ -162,14 +166,14 @@ Slices 13456-14320, where nothing was chosen:
 | | covered | right, of those | right, of all points |
 |---|---|---|---|
 | what `unroll` writes | 73.9% | 93.4% | 69.0% |
-| the same, moved onto the lines of the published prediction | 81.0% | 93.9% | 76.1% |
+| the sheets of 1.2.0, moved onto the lines of the published prediction | 81.0% | 93.9% | 76.1% |
 | sheetwalk 1.1.0 | 79.5% | 94.5% | 75.1% |
 | VOLUTA | 67.3% | 94.4% | 63.6% |
 | scrollturns 0.1.0 | 70.2% | 93.8% | 65.8% |
 
 Those surfaces were traced on the published prediction. Its lines pass less than 3 voxels from 85% of their points (slices 15232-16000), and those of `surface`, which marks the sheets with another network, from 74%. So this rule favours sheets that are made from the published prediction, and moving ours onto its lines
 (the second row) is enough to cover as much. Is that nearer to the papyrus? The evaluation fibres of the team, which people followed in the scan itself, say no. On slices 15136-16096, where this was tried, the moved sheets hold 48.9% of them within 2 voxels and ours 62.9%, within 4 voxels 75.1% and 78.2%; half-way moves are in between.
-On the slices of the table: 69.7% and 53.8% within 2 voxels, 85.2% and 81.3% within 4. So they stay where they are.
+On the slices of the table (with 1.2.0): 69.7% and 53.8% within 2 voxels, 85.2% and 81.3% within 4. So they stay where they are.
 
 ### Close up: the published prediction, the lines of `surface` and the sheets, along a fibre
 
@@ -180,14 +184,44 @@ There the distance from the fibre to the nearest line is taken every 19 µm, and
 |---|---|---|---|
 | the published prediction (m7), the middle of what it marks | 39.6% (37.8-41.3) | 63.6% (61.4-65.9) | 77.1% (75.0-79.2) |
 | what `surface` marks | 82.0% (79.8-84.1) | 94.7% (93.2-96.0) | 97.1% (95.7-98.1) |
-| the sheets that `unroll` writes from it | 69.9% (66.8-72.9) | 88.8% (86.6-90.8) | 94.5% (92.8-96.0) |
+| the sheets that `unroll` writes from it | 69.8% (66.7-72.8) | 88.6% (86.5-90.6) | 94.1% (92.2-95.8) |
 | the surfaces of scrollturns | 52.2% (48.4-56.1) | 73.0% (68.6-77.3) | 81.0% (76.9-85.0) |
 | the surfaces of VOLUTA | 43.9% (40.4-47.1) | 65.9% (60.5-70.6) | 76.2% (70.0-81.4) |
 | the surfaces of sheetwalk | 38.7% (36.8-40.5) | 60.9% (58.2-63.3) | 74.3% (71.6-76.8) |
 | the closed windings of TurnLinks | 38.5% (36.8-40.1) | 60.6% (58.5-62.7) | 74.6% (72.4-76.8) |
 
-A point with no line within 86 µm counts as one that is not kept to. At 19 µm the sheets do better than the published prediction at 236 of the places, as well at 9 and worse at 15; against scrollturns it is 162, 68, 30, against VOLUTA 208, 33, 19, against sheetwalk 237, 11, 12 and against TurnLinks 240, 6, 14. Something is lost between the second row and the third: a sheet is drawn through points 48 µm apart and smoothed, and it goes on where nothing was marked. The picture in the README has the first four places in a random order (seed 30), good or bad.
+A point with no line within 86 µm counts as one that is not kept to. At 19 µm the sheets do better than the published prediction at 235 of the places, as well at 10 and worse at 15; against scrollturns it is 162, 70, 28, against VOLUTA 200, 42, 18, against sheetwalk 238, 9, 13 and against TurnLinks 238, 9, 13. Something is lost between the second row and the third: a sheet is drawn through points 48 µm apart and smoothed, and it goes on where nothing was marked. The picture in the README has the first four places in a random order (seed 30), good or bad.
 Nothing was chosen on this part of the scroll, and the network of `surface` learnt from patches of ATLAS-15k, not from these fibres.
+
+<a name="broken-corners"></a>
+### Broken corners: does a surface stay on its papyrus?
+
+`bench/across.py`. Sheets lie on each other and none goes through its neighbours. A surface that does has left its papyrus, most often to join two ends that are no neighbours, where a corner of the scroll is broken off. So every 20 voxels of a surface the lines that it touches there (of the six nearest patches those less than 3 voxels above or below it) are asked which way they run: along the surface, to within 30 degrees, or across it, by more than 40. Taken over some 40 voxels around, the part of them that runs across says how much the surface is in the way there. It takes no marks of people and no numbers, only the lines, for all programs the ones that `surface` marked. Percent of the surface where more than so many of the lines run across it:
+
+| | more than 10% | 30% | 50% | surface looked at |
+|---|---|---|---|---|
+| PHerc. 800, slices 11524-12541: **1.2.1** | 3.2 | **0.6** | 0.2 | 1,185 cm² |
+| 1.2.0 | 10.1 | 6.0 | 4.4 | 1,297 cm² |
+| TurnLinks | 6.0 | 2.0 | 0.9 | 1,050 cm² |
+| Forrest's strips of 29 December, six of them | 9.0 | 3.7 | 2.0 | 283 cm² |
+| sheetwalk 1.1.0, windings 90 to 129 | 11.8 | 4.2 | 1.8 | 319 cm² |
+| PHerc. MANB, slices 8832-9344: **1.2.1** | 2.4 | **0.6** | 0.2 | 220 cm² |
+| 1.2.0 | 9.9 | 7.0 | 5.8 | 227 cm² |
+| PHerc. 332, whole: **1.2.1** | 5.2 | **0.6** | 0.1 | 1,943 cm² |
+| 1.2.0 | 7.9 | 2.2 | 0.8 | 2,018 cm² |
+
+`sheets` cuts by this rule where more than 30% of the lines run across, so what is left of ours says only that the cutting works. Is it right to cut there? In PHerc. 332 people drew lines and fibres. Where less than 6% of what a surface touches runs across it, 94% of the points on the 51 lines lie on the sheet of their turn, and 92% of those on the 172 fibres; between 11 and 17% it is 74 and 78%, and beyond 28% every second one. So little is lost by leaving out what lies beyond 30%: of the points on the lines 0.03%, on the fibres 0.07%. Two other angles, and the maps of the layers instead of the lines, were tried on the same lines and did no better. A sheet ends as well where no line at all is nearer to it than 24 voxels, a quarter of a millimetre: of the points that people drew 0.04% are that far from every line on the 51 lines of PHerc. 332, 0.01% on its 172 fibres, and 0.17% on the 313 fibres of PHerc. Paris 4.
+
+And is the papyrus found again behind the break? Of all patches that have a number, how many lie on the sheet of that number, less than 6 voxels away, how many on the sheet of another number, and how many on none:
+
+| | on its own: 1.2.0 | 1.2.1 | on another: 1.2.0 | 1.2.1 | on none: 1.2.0 | 1.2.1 |
+|---|---|---|---|---|---|---|
+| PHerc. MANB | 79.1% | 82.3% | 5.8% | 4.1% | 15.2% | 13.7% |
+| PHerc. 800 | 84.7% | 83.6% | 7.9% | 6.2% | 7.5% | 10.2% |
+| PHerc. Paris 4, slices 13328-14448 | 94.2% | 93.8% | 2.1% | 1.7% | 3.7% | 4.4% |
+| PHerc. 332, whole | 91.6% | 91.3% | 2.4% | 2.1% | 6.0% | 6.6% |
+
+In PHerc. MANB more of it is found than before. In the others the cut costs up to a point, the good papyrus beside a break that is left out with the bad, and what lay on the sheet of another number is mostly on none now. This asks nobody but the program itself: it says how much is thrown away, not that the numbers are right.
 
 ### PHerc. Paris 4: groups that people counted
 
@@ -336,7 +370,7 @@ Is that right? In slices 1792-4608 of PHerc. 332 people's lines tell which sheet
 
 ### How many turns there are
 
-A sheet that is left out over a long way is a turn less in the count, for whatever starts from that prediction. The patches and the pairs above do not show it, because they lie along one sheet. So in the three scrolls whose sheets were counted from the scan and that nobody has marked, points near the core were joined to points near the edge at the same height and angle, by straight ways, and every program was asked how many turns there are between the two. Only the ways where all of them have a number at both ends:
+A sheet that is left out over a long way is a turn less in the count, for whatever starts from that prediction. A sheet that has come apart into its two layers can be a turn too many, for a program that marks both. The patches and the pairs above show neither, because they lie along one sheet. So in the three scrolls whose sheets were counted from the scan and that nobody has marked, points near the core were joined to points near the edge at the same height and angle, by straight ways, and every program was asked how many turns there are between the two. Only the ways where all of them have a number at both ends:
 
 | PHerc. | ways | turns on each of them, `unroll` | for every 100 of those: `number --turns` from the published prediction | sheetwalk | TurnLinks | the map of the density of the sheets, at 1.09 for each |
 |---|---|---|---|---|---|---|
@@ -344,9 +378,34 @@ A sheet that is left out over a long way is a turn less in the count, for whatev
 | 800 | 221 | 73.9 | 86 | 92 | 88 | 117 |
 | 1447 | 276 | 59.5 | 89 | 94 | 92 | 109 |
 
-The counts that start from the published prediction have the fewest turns, the map of the density has the most, and ours lies in between. Which is right? The papyrus can be asked.
+The counts that start from the published prediction have the fewest turns, the map of the density has the most, and ours lies in between. (KOLLEMA, which follows the team's winding model outwards, would have about 94, 107 and 102 turns for every 100 of ours, going by the table of [sheetstack](https://github.com/brilliantnodes/sheetstack/blob/main/docs/tests.md#how-many-windings-does-the-density-map-show).) Which is right? The papyrus can be asked, in two ways.
 
-`bench/layers.py`. A sheet of papyrus is two layers of strips, glued one on the other: in one the fibres run along the wrap, in the other along the height of the scroll. So on the way outwards through a stack of sheets they lie along the wrap once for every sheet. At 60 places picked at random in the papyrus of each scroll, outside of the core, the stack was laid flat, 260 voxels square (2.5 mm) and some ten sheets deep, and every half voxel deeper the scan was asked which way the fibres run there. Every time that they turn to lie along the wrap is a layer. Every program was asked how many sheets there are from the first layer of a place to the last one, by the numbers of its sheets on both sides, so that a hole in one of them does not count against it. All of them at the same places, for the same layers; places where a program has fewer than three sheets are left out for it. With 90% intervals over the places:
+**By its weight.** `bench/weight.py`. A scan is bright where there is papyrus. At places picked at random a straight way leads across the stack, 90 voxels to each side, and what the scan shows around it (40 voxels square) is added up, less the brightness of air, from the first surface to the last one that all programs have there. Every sheet on the way adds as much as a sheet weighs, and every voxel a little more, because between sheets that are close it is not as dark as in open air. How much both are is learnt at the places where all programs count the same number of sheets, to within 5%; from that follows how many there are at all the others. Sheets counted for every 100 that are there, with 90% intervals over the places, those that the two weights are learnt at as well:
+
+| PHerc. | voxels from the axis | AxWraps | scrollturns 0.1.0 | TurnLinks |
+|---|---|---|---|---|
+| 332, slices 1900-4500 | 150-600 | 96 (93-98) | 96 (94-99) | |
+| | 600-950 | 101 (99-104) | 102 (100-105) | |
+| | 950-1400 | 95 (93-98) | 98 (95-100) | |
+| | **all** | 98 (96-100) | 99 (97-101) | |
+| Paris 4, slices 13450-14350 | 200-1100 | 103 (100-107) | 102 (98-105) | 99 (96-102) |
+| | 1100-2100 | **121 (117-125)** | 104 (101-108) | 99 (96-102) |
+| 1447, slices 11650-12400 | 300-1100 | 106 (101-112) | | 100 (95-105) |
+| | 1100-2000 | 102 (99-106) | | 92 (88-95) |
+| | 2000-3500 | 107 (103-111) | | 84 (81-88) |
+| | **all** | 105 (102-108) | | 91 (88-94) |
+| 800, slices 11650-12400 | 400-1500 | 101 (97-105) | | 96 (92-101) |
+| | 1500-2600 | 94 (90-99) | | 79 (75-82) |
+| | 2600-3800 | 90 (85-95) | | 74 (70-78) |
+| | **all** | 95 (91-99) | | 82 (79-86) |
+| 211, slices 9100-9850 | 250-900 | 111 (104-117) | | 89 (84-94) |
+| | 900-1500 | 112 (106-119) | | 83 (78-87) |
+| | 1500-2400 | 95 (86-102) | | 71 (64-76) |
+| | **all** | 105 (99-112) | | 80 (75-85) |
+
+In PHerc. 332 the marks of people confirm both counts, and the three bands come out between 5% too low and 2% too high. So much the weight of a sheet can change from one part of a scroll to another, and no smaller difference means anything. In another part of Paris 4, slices 15200-16050, further than 1,200 voxels from the axis, it finds 104 (101-108) for AxWraps, 97 (94-101) for scrollturns and 93 (90-96) for TurnLinks; by the 172 turns that people counted there (slices 15104-16128) it is 102, 99 and 97. It takes for granted that the programs are right where they agree: if both passed over the same sheets there, more would be missing from both than the table says.
+
+**By its fibres.** `bench/layers.py`. A sheet of papyrus is two layers of strips, glued one on the other: in one the fibres run along the wrap, in the other along the height of the scroll. So on the way outwards through a stack of sheets they lie along the wrap once for every sheet. At 60 places picked at random in the papyrus of each scroll, outside of the core, the stack was laid flat, 260 voxels square (2.5 mm) and some ten sheets deep, and every half voxel deeper the scan was asked which way the fibres run there. Every time that they turn to lie along the wrap is a layer. Every program was asked how many sheets there are from the first layer of a place to the last one, by the numbers of its sheets on both sides, so that a hole in one of them does not count against it. All of them at the same places, for the same layers; places where a program has fewer than three sheets are left out for it. With 90% intervals over the places, and the sheets of 1.2.0 (those of 1.2.1 have 1.03 layers for every sheet in PHerc. 332, 0.99 in Paris 4 and 0.96 in 800):
 
 | PHerc. | the sheets of | places | layers | sheets | layers for every sheet | sheets for every 100 of `unroll` |
 |---|---|---|---|---|---|---|
@@ -365,9 +424,18 @@ The counts that start from the published prediction have the fewest turns, the m
 | 1447 | `unroll` | 54 | 469 | 462 | 1.02 (1.00-1.04) | 100 |
 | 1447 | TurnLinks | 53 | 438 | 371 | 1.18 (1.14-1.22) | 86 |
 
-In the first two scrolls the marks of people confirm the count of `unroll` (see above; in Paris 4 it is slices 13328-14448), and there are 1.00 and 0.99 layers for every sheet of it. scrollturns loses no turn in PHerc. 332 either, and has 1.00. The two unwraps that do lose turns there, two and five by the edge, have 1.07 and 1.18: the measure sees it. In PHerc. 211, 800 and 1447, which nobody has marked, `unroll` has 0.96, 0.95 and 1.02: about one as well (if anything, a few of every hundred are too many). TurnLinks has 1.31, 1.14 and 1.18. That is no fault of its method: it starts from the published predictions, and in those the sheets that it passes over have no line. The same goes for sheetwalk, by the table above. The author of TurnLinks has met the same from another side: at three rings of Paris 4 [AI agents that counted the sheets](https://github.com/marttibot/turnlinks/blob/main/docs/RESULTS.md#a-count-that-holds-all-the-way-round) saw one more than its numbers say at 44 of 48 places, and at 8 of 34 others where all unrollings agree. The best version of TurnLinks has those three windings, and 1.13 layers for every sheet. (KOLLEMA, which follows the team's winding model outwards, would have about 94, 107 and 102 turns for every 100 of ours, going by the table of [sheetstack](https://github.com/brilliantnodes/sheetstack/blob/main/docs/tests.md#how-many-windings-does-the-density-map-show).)
+**What was wrong with this in 1.2.0.** It said here that a right count has one layer for every sheet, that ours has 0.99 of them in Paris 4 and that scrollturns and TurnLinks therefore pass over sheets there. But how many layers are seen depends on how strong a layer has to be to count (`--least`), and that had been set so that PHerc. 332 and Paris 4 came out at one as a whole. In Paris 4 the marks of people that confirm our count lie within 1,100 voxels of the axis, 843 of 876 pairs, and most of the papyrus lies further out. Asked there and here by itself (`--from-axis`, 80 places each):
 
-How far to trust it. The layers lie where the sheets are: 91% of them in PHerc. 211 are less than an eighth of the way to the next sheet from one of ours, 87% in 1447, 85% in 800, 76% in Paris 4 and 64% in 332; by chance it would be 25%. How many are seen depends on how strong a layer has to be to count (`--least`), and that was set on the first two scrolls, where the count is known: with 0.010 and 0.025 instead of 0.015 there are 1.08 and 0.88 for every sheet of ours in PHerc. 332. But all programs move together (1.27 and 1.05 for the unwrap that loses five turns), so they should be compared on one scroll and with one setting. The stack is laid flat by our sheets, for everybody, because by smoother ones the layers of thin sheets run into each other. And it is a mean: it says that as many sheets are there as were counted, not that each of them is right at every place.
+| PHerc. Paris 4, slices 13328-14448 | AxWraps | scrollturns | TurnLinks |
+|---|---|---|---|
+| 200-1100 voxels from the axis | 1.09 (1.05-1.14) | 1.14 (1.10-1.19) | 1.15 (1.12-1.20) |
+| 1100-2100 voxels | **0.90 (0.87-0.93)** | 1.08 (1.04-1.12) | 1.13 (1.09-1.17) |
+
+So where all three are right there is more than one layer for every sheet, and further out only the other two still have as many. Ours has too many sheets there, as by the weight. Of the 272 turns that people counted beyond 1,200 voxels from the axis in slices 13328-17300 scrollturns has 271 in all and TurnLinks 265; and where scrollturns has 100 turns, between 1,100 and 2,100 voxels from the axis, ours has 116. In the other three scrolls it stays as the table says, near the axis and far from it. PHerc. 211: ours 0.98 and 0.96, TurnLinks 1.31 and 1.27. PHerc. 800: near the axis the two are level, 1.01 and 1.03, as they nearly are by the weight, and further out it is 0.93 and 1.11.
+
+Where do the sheets that are not there come from? At the few places of that part that were looked at one by one in the scan, the sheet too many ran two or three voxels beside another one on a single strip of papyrus, or through the air next to it: sheets that have come apart into their two layers, both of which `surface` marks. Near the axis a count of those slices has the same turns whether it starts from the published prediction or from the lines of `surface`; at the edge those lines add some nine turns, and `--turns` four or five more. That is the price of the sheets that `surface` finds, and the next thing to put right.
+
+How far to trust the layers. They lie where the sheets are: 91% of them in PHerc. 211 are less than an eighth of the way to the next sheet from one of ours, 87% in 1447, 85% in 800, 76% in Paris 4 and 64% in 332; by chance it would be 25%. With `--least` 0.010 and 0.025 instead of 0.015 there are 1.08 and 0.88 for every sheet of ours in PHerc. 332. But all programs move together (1.27 and 1.05 for the unwrap that loses five turns), so they should be compared on one scroll, with one setting, and near the axis and far from it one at a time. The stack is laid flat by our sheets, for everybody, because by smoother ones the layers of thin sheets run into each other.
 
 All of this was done on a graphics card of 16 GB. With their memory held to 7 GB, and to 5.3, both networks say the same: `surface` with the second look takes 4.7 GB at the most, and `--turns` 5.4, or 4.3 where there is no room to compile it. Cards from before 2020 do not have bfloat16, which both compute in; there they compute in float16. We had no such card to try it on, but on this one the answers in float16 are nearer to those in full precision than the ones in bfloat16 (on six cubes, at most 0.003 of probability away against 0.019, and 0.01 of a turn against 0.13), and as fast.
 
@@ -440,7 +508,7 @@ any numbers confirm.
 ## How to repeat them
 
 Two runs are not exactly alike when a graphics card does the solving, because it does not add up in the same order every time. In PHerc. 1218, one of the most crushed of the thirteen, 2% of the patches got another number the second time: 89.6% and then 88.8% of the points of its ATLAS-15k patches were
-on their wrap with `--turns`, 89.5% both times without it, and the same pairs of ATLAS-30K came out right.
+on their wrap with `--turns`, 89.5% both times without it, and the same pairs of ATLAS-30K came out right. All of PHerc. 332 was counted twice as well: step by step for 1.2.0, and at the end with the one command. 94% of the patches have the same number in both, and most of the others are one turn off, by the outer edge. With the sheets of 1.2.0 that is 92.7 and 91.5% of the points on the 51 lines, 85.2 and 83.8% on the 172 fibres. The tables have the one command now, because that is what everybody gets.
 
 ```sh
 axwraps unroll PHerc0332 pherc332/                         # all of the scroll: surface.zarr, wraps.npz, sheets/
@@ -451,6 +519,9 @@ python bench/held.py pherc332/wraps.npz LINES anchors_train_records.json --surfa
 axwraps unroll PHercParis4 paris4/ --z 13328 14448
 python bench/paris4.py paris4/wraps.npz ANNOTATIONS --sheetwalk PHercParis4 --z 13328 14448
 python bench/held.py paris4/wraps.npz EVAL_FIBERS --z 13360 14416 --every 6 --surfaces ours=paris4/sheets*0.25 scrollturns=scroll1_surfaces/surfaces*0.25
+python bench/across.py paris4/wraps.npz AxWraps=paris4/sheets scrollturns=scroll1_surfaces/surfaces*0.25
+python bench/weight.py paris4/wraps.npz AxWraps=paris4/sheets scrollturns=scroll1_surfaces/surfaces*0.25 --bands 200 1100 1100 2100 --places 200
+python bench/layers.py paris4/wraps.npz AxWraps=paris4/sheets scrollturns=scroll1_surfaces/surfaces*0.25 --from-axis 1100 2100 --places 80
 python bench/closeup.py EVAL_FIBERS --z 13456 14320 --maps published=PREDICTION marked=paris4/surface.zarr/0 --surfaces scrollturns=scroll1_surfaces/surfaces*0.25 AxWraps=paris4/sheets
 
 axwraps number --scroll PHerc0813 --z 7936 8960 --turns turns.npz -o 0813.npz     # from the published prediction: ATLAS-15k and ATLAS-30K
@@ -461,4 +532,4 @@ axwraps unroll PHerc0800 pherc800/ --z 11520 12544          # from the scan: onl
 python bench/pairs.py ATLAS30K pherc800/wraps.npz --sheetwalk PHerc0800 --apart ATLAS
 ```
 
-The columns *1.2.0 with `surface`* leave `--turns` out of `number`, and *1.2.0* starts from the published prediction (`number --scroll PHerc0332`). Each script says at its top where the annotations are.
+The counts are those of 1.2.0, which 1.2.1 has not changed. The columns *1.2.0 with `surface`* leave `--turns` out of `number`, and *1.2.0* starts from the published prediction (`number --scroll PHerc0332`). Each script says at its top where the annotations are.

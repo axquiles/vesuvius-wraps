@@ -33,6 +33,9 @@ HOLE = 50.0      # a gap up to so many voxels wide is filled in, when there is a
 DEEP = 2         # voxels to each side of the sheet that count for the brightness
 AT_ONCE = 1.5e9  # voxels of the scan in memory
 WIDE = 4         # the scan is read at the level where a pixel is still so many voxels wide: every level has an eighth of the voxels of the one before
+DARKER = 3.0     # air is darker than the papyrus by so many times what its brightness varies
+SPECK = 150      # pixels
+AWAY = 1000.0    # voxels
 TOP, EDGES, GAP, FOOT = 60, 40, 44, 50  # the margins of the picture, in pixels: above, to the sides, between two rows and below
 LIGHT, DARK, PAPER, INK = (238, 206, 156), (112, 74, 42), (250, 249, 246), (90, 80, 72)  # red, green, blue
 
@@ -65,11 +68,11 @@ def _level(sheets, step, sense):
             if 1 <= far <= 3:
                 c = np.flatnonzero(has[k] & has[m])
                 pairs.append((k, m, c, c, 1 / far))
-            if far == 1:  # where it ends, and where the next one in begins: a tear there may be up to a quarter of a turn wide
+            if far == 1 or far == 0 and k != m:  # where it ends, and where the next one in begins, or the same one goes on: a tear there may be up to a quarter of a turn wide
                 a, b = (q.reshape(BINS, tall) for q in (has[k], has[m]))
                 first, last = a.argmax(0), BINS - 1 - b[::-1].argmax(0)
-                tear, h = first + BINS - 1 - last, np.arange(tall)
-                s = a.any(0) & b.any(0) & (tear < BINS / 4)
+                tear, h = first + far * BINS - 1 - last, np.arange(tall)
+                s = a.any(0) & b.any(0) & (tear >= 0) & (tear < BINS / 4)
                 pairs.append((k, m, (first * tall + h)[s], (last * tall + h)[s], 10 / (1 + tear[s])))
     pairs = [q for q in pairs if len(q[2])]
     turn, high = np.zeros(n), np.zeros(n)
@@ -104,7 +107,7 @@ def _level(sheets, step, sense):
     return out
 
 
-def _load(folders, scale, sense, wraps, z, log=print, flat=False):
+def _load(folders, scale, on, sense, wraps, z, log=print, flat=False):
     """The grids of the sheets, turned the way they are shown: the place in the scan (z, y, x) and the winding of every point, nan where there is none; and the wrap. Also how far apart the points are."""
     sheets, steps = [], set()
     for f in folders:
@@ -112,8 +115,8 @@ def _load(folders, scale, sense, wraps, z, log=print, flat=False):
             raise SystemExit(f"{f}: there is no turn.tif with the winding of every point")
         g, step = tifxyz.read(f)
         steps.add(round(step * scale, 3))
-        t = np.where(np.isfinite(g[..., 0]), tifffile.imread(f / "turn.tif"), np.nan).astype(np.float32)
-        g = g[..., ::-1] * np.float32(scale)
+        t = np.where(np.isfinite(g[..., 0]), tifffile.imread(f / ("along.tif" if (f / "along.tif").exists() else "turn.tif")), np.nan).astype(np.float32)
+        g = on(g[..., ::-1])
         if wraps:
             t[~((t >= min(wraps) - 0.5) & (t < max(wraps) + 0.5))] = np.nan
         if z:
@@ -132,20 +135,42 @@ def _load(folders, scale, sense, wraps, z, log=print, flat=False):
     if len(steps) > 1:
         raise SystemExit(f"the points of these sheets are not all equally far apart: {sorted(steps)} voxels")
     step = steps.pop()
-    return _crooked(_level(sheets, step, sense), step, log, flat), step
+    return _crooked(_level(sheets, step, sense), step, sense, log, flat), step
 
 
-def _crooked(sheets, step, log=print, flat=False):
-    """Leave out what cannot be laid beside the others. At the very core the axis runs through the sheets, and what is cut out there can be a ribbon that goes askew over its grid: much longer than its winding says."""
-    turn, far = _length(sheets, step, flat)
+def _crooked(sheets, step, sense, log=print, flat=False):
+    """Leave out what cannot be laid beside the others. At the very core the axis runs through the sheets, and what is cut out there can be a ribbon that goes askew over its grid: much longer
+    than its winding says, or, turned upright, far above or below the sheets beside it."""
+    (turn, far), wraps = _length(sheets, step, flat), np.array([q[2] for q in sheets])
+    high = np.array([np.nanmedian(np.where(np.isfinite(t), np.arange(len(t))[:, None] * step + y0 + sense * g[..., 0], np.nan)) for g, t, _, y0 in sheets])
     out = []
-    for q in sheets:
+    for q, at in zip(sheets, high):
         t, wrap = q[1:3]
         long, says = t.shape[1] * step, float(np.ptp(np.interp((np.nanmin(t), np.nanmax(t)), turn, far)))
+        away = abs(at - np.median(high[np.abs(wraps - wrap) <= 3]))
         if long > 2 * says + 100:
             log(f"  a piece of wrap {wrap} is left out: it takes {long:.0f} voxels along the strip, and {says:.0f} are what it has of its turn")
+        elif away > AWAY:
+            log(f"  a piece of wrap {wrap} is left out: it would lie {away:.0f} voxels above or below the sheets beside it")
         else:
             out.append(q)
+    return out
+
+
+def _missing(wide, some, most=8):
+    """How wide a part of a turn is (wraps x parts) where a wrap has no sheet, because it is broken there: as wide as the same part of the nearest wrap that has it, which goes round
+    the same corner, and as much more or less as the two differ in the parts around."""
+    out, left = wide.copy(), ~some
+    near = lambda q: nd.gaussian_filter1d(q.astype(np.float64), 5, axis=1, mode="wrap")
+    for far in range(1, most + 1):
+        for way in (1, -1):
+            other, has = np.roll(wide, way * far, 0), np.roll(some, way * far, 0)
+            has[:far] &= way < 0
+            has[len(has) - far:] &= way > 0
+            both, take = some & has, left & has
+            if take.any():
+                out[take] = (other * (near(wide * both) + 1e-3 * other) / (near(other * both) + 1e-3 * other))[take]
+                left &= ~take
     return out
 
 
@@ -163,7 +188,10 @@ def _length(sheets, step, flat=False):
         long += np.bincount(b, minlength=bins)[:bins] * step
         turns += np.bincount(b, d[ok], bins)[:bins]
     some, b = turns > 1e-3 * np.median(turns[turns > 0]), np.arange(bins)
-    wide = nd.gaussian_filter1d(np.interp(b, b[some], long[some] / turns[some]) / BINS, 1.5, mode="nearest")
+    wide = np.interp(b, b[some], long[some] / turns[some]) / BINS
+    if not flat:
+        wide = _missing(wide.reshape(-1, BINS), some.reshape(-1, BINS)).ravel()
+    wide = nd.gaussian_filter1d(wide, 1.5, mode="nearest")
     if flat:
         wide, there = wide.reshape(-1, BINS), nd.binary_dilation(some).reshape(-1, BINS)
         own = (wide * there).sum(1)
@@ -354,8 +382,27 @@ def _open(scan, pixel):
     return open_volume(scan), 1
 
 
+def _air(out, some):
+    """Where the scan shows nothing but air on the sheet, in a spot at least 5 pixels wide: a hole in the papyrus, or its end. What floats in it, less than ``SPECK`` pixels, goes too."""
+    s = some > 0.5
+    if s.sum() < 100:
+        return np.zeros(s.shape, bool)
+    middle, bright = np.percentile(out[s], (50, 84))
+    varies = max(bright - middle, 0.05 * middle)
+    w = cv2.GaussianBlur(s.astype(np.float32), (0, 0), 1)
+    dark = s & (cv2.GaussianBlur(np.where(s, out, 0).astype(np.float32), (0, 0), 1) < (middle - DARKER * varies) * w)
+    spot = cv2.morphologyEx(dark.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    air = nd.binary_propagation(spot > 0, mask=dark)
+    l, k = nd.label(s & ~air, np.ones((3, 3)))
+    if k:
+        small, by = np.bincount(l.ravel()) < SPECK, np.unique(l[nd.binary_dilation(air)])
+        air |= np.isin(l, by[small[by] & (by > 0)])
+    return air | ~s & nd.binary_dilation(air, iterations=2)  # with the rim of the sheet beside it
+
+
 def paint(out, some, far=24):
-    """The papyrus in browns, with the contrast made even (``far``: pixels)."""
+    """The papyrus in browns, with the contrast made even (``far``: pixels), and nothing where there is only air."""
+    some = np.where(_air(out, some), 0, some)
     s = (some > 0.5).astype(np.float32)
     blur = lambda q: cv2.GaussianBlur(q, (0, 0), far)
     n = np.maximum(blur(s), 1e-3)
@@ -417,7 +464,8 @@ def picture(folder, out, scan=None, scale=None, sense=None, rows=None, width=300
     if sense not in (1, -1):
         raise SystemExit("which way does the winding grow? (--sense 1: clockwise in a slice, -1: the other way)")
     flat = bool(meta.get("flat"))
-    sheets, step = _load(folders, scale or by / meta.get("mesh_scale", 1), sense, wraps, z, log, flat)
+    on = (lambda g: tifxyz.scaled(g, scale)) if scale else (lambda g: tifxyz.scaled(tifxyz.own(g, meta), by))
+    sheets, step = _load(folders, scale or by / meta.get("mesh_scale", 1), on, sense, wraps, z, log, flat)
     ends = min(np.nanmin(q[1]) for q in sheets), max(np.nanmax(q[1]) for q in sheets)
     turn, far = _length(sheets, step, flat)
     long = float(np.ptp(np.interp(ends, turn, far)))

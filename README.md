@@ -10,19 +10,20 @@ axwraps unroll PHerc0332 folder/
 
 | | AxWraps | the others |
 |---|---|---|
-| **How close its sheets stay to the papyrus:** points of 313 fibres within 38 microns of the sheet of their turn, in a part of PHerc. Paris 4 where nothing was chosen | **85.2%** | scrollturns 67.4%, VOLUTA 64.1%, sheetwalk 62.3%, TurnLinks 59.7% |
-| the same, for the 22 fibres that the team holds out in PHerc. 332 | **87.5%** | scrollturns 84.9%, Forrest 78.3% |
-| **The team's own benchmark of PHerc. 332,** where it is ahead of all eleven spiral fits of the team in all four figures: points of the hand-drawn lines within a quarter of a winding | **79.4%** (80.7% ᵇ) | scrollturns 75.4% (80.6% ᵇ), Forrest 73.7% (74.2% ᵇ), the best of those fits 60.0% |
+| **How close its sheets stay to the papyrus:** points of 313 fibres within 38 microns of the sheet of their turn, in a part of PHerc. Paris 4 where nothing was chosen | **85.0%** | scrollturns 67.4%, VOLUTA 64.1%, sheetwalk 62.3%, TurnLinks 59.7% |
+| the same, for the 22 fibres that the team holds out in PHerc. 332 | **87.0%** | scrollturns 84.9%, Forrest 78.3% |
+| **The team's own benchmark of PHerc. 332,** where it is ahead of all eleven spiral fits of the team in all four figures: points of the hand-drawn lines within a quarter of a winding | **79.3%** (80.5% ᵇ) | scrollturns 75.4% (80.6% ᵇ), Forrest 73.7% (74.2% ᵇ), the best of those fits 60.0% |
 | **The count, along a sheet:** 1,040 pairs of traced patches of PHerc. 211, 800 and 1447 with the right number of turns between them | **94.6%** | TurnLinks 86.8%, sheetwalk 82.8% |
 | **Sheets that it marks,** of every 100 that there are: in slices 1792-4608 of PHerc. 332, by the lines that people drew | **93** | the published prediction 81 |
-| **Sheets that are not passed over,** at 60 random places each of PHerc. 211, 800, 1447 and Paris 4 ([the fibres of the papyrus show that they are there](#what-it-does-that-was-missing)) | **100** | for every 100 of these TurnLinks has 73, 84, 86 and 87, and scrollturns 89 in Paris 4 |
+| **Turns that it counts,** of every 100 that there are in PHerc. 211, 800 and 1447, [by the weight of the papyrus](docs/results.md#turns) | **105, 95 and 105** | TurnLinks 80, 82 and 91 |
+| *Not first:* the same in the outer half of a part of PHerc. Paris 4, where ours counts many a sheet twice | 121 | scrollturns 104, TurnLinks 99 |
 | *Not first:* the count on the whole, from the published prediction alone: points of 1,378 traced patches of thirteen scrolls on the right wrap | 89.5% | TurnLinks 91.2% (twelve of the scrolls, with sheetwalk's count as a second opinion), sheetwalk 81.5% |
-| *Not first:* held-out patches of PHerc. 332, grown on the published prediction: the area on one winding | 81.0% (86.3% if our sheets are moved onto its lines ᵃ) | TurnLinks 91.3%, sheetwalk 88.1% (both in the table of TurnLinks), Forrest 86.9% |
+| *Not first:* held-out patches of PHerc. 332, grown on the published prediction: the area on one winding | 81.1% (86.3% if our sheets are moved onto its lines ᵃ) | TurnLinks 91.3%, sheetwalk 88.1% (both in the table of TurnLinks), Forrest 86.9% |
 | *Not first:* surfaces traced on the published prediction of PHerc. Paris 4, points covered with the right number | 69.0% (76.1% ᵃ) | sheetwalk 75.1%, scrollturns 65.8%, VOLUTA 63.6% |
 
-ᵃ Both were made on the lines of the published prediction. With our sheets moved onto those lines we get the figure in brackets, but then they lie further from the fibres that people followed in the scan itself (85.2% becomes 81.3% in the first row), so they stay where they are.
+ᵃ Both were made on the lines of the published prediction. With our sheets moved onto those lines we get the figure in brackets (tried with version 1.2.0), but then they lie further from the fibres that people followed in the scan itself (85.2% became 81.3% in the first row), so they stay where they are.
 
-ᵇ With the lines moved back onto the papyrus: all 51 of them [lie 18 µm beside it](https://github.com/protonjls/villa/tree/pherc0332-slice-line-offset), as Junlong Shen found. There AxWraps and scrollturns are level (within half a winding, 94.2% against 93.2%). Every program is asked by the surfaces that it has published; for its volume of winding numbers scrollturns gives 83.1%, on the lines as they are.
+ᵇ With the lines moved back onto the papyrus: all 51 of them [lie 18 µm beside it](https://github.com/protonjls/villa/tree/pherc0332-slice-line-offset), as Junlong Shen found. There AxWraps and scrollturns are level (within half a winding, 94.0% against 93.2%). Every program is asked by the surfaces that it has published; for its volume of winding numbers scrollturns gives 83.1%, on the lines as they are.
 
 ![PHerc. 332 unrolling, from its turn 62 to the core](docs/unrolling.webp)
 
@@ -30,7 +31,7 @@ axwraps unroll PHerc0332 folder/
 
 ![All of PHerc. 332 unrolled from the numbers](docs/unrolled.jpg)
 
-*All of PHerc. 332: 65 turns, 2,019 cm² (1,399 of them seen, the rest filled in between). The number above each stretch is its turn. The same cracks come back once a turn, a little changed every time: it is one sheet, followed all the way around. Below, turns 30 and 29, enlarged.*
+*All of PHerc. 332, with version 1.2.0: 65 turns, 2,019 cm² (1,399 of them seen, the rest filled in between). The number above each stretch is its turn. The same cracks come back once a turn, a little changed every time: it is one sheet, followed all the way around. Below, turns 30 and 29, enlarged.*
 
 More scrolls, the places where it went wrong as well: [docs/gallery.md](docs/gallery.md).
 
@@ -54,11 +55,17 @@ More scrolls, the places where it went wrong as well: [docs/gallery.md](docs/gal
 
 **It finds the sheets that the published predictions leave out.** A sheet that is not marked gets no number, and no program can unroll it. AxWraps marks the scan again, with a newer network. In PHerc. 332, by the lines that people drew, the published prediction marks 81 of every 100 sheets, and AxWraps 93.
 
-**So fewer turns are passed over.** Where a sheet has no line over a long way, a whole turn is missing from the count, and nothing in the numbers shows it. The papyrus does. A sheet is two layers of strips, one with its fibres along the wrap and one with them upright, so on the way through a scroll the fibres have to lie along the wrap once for every sheet. We counted those layers at 60 random places in each of five scrolls:
+**So fewer turns are passed over.** Where a sheet has no line over a long way, a whole turn is missing from the count, and nothing in the numbers shows it. The papyrus does. A sheet is two layers of strips, one with its fibres along the wrap and one with them upright, so one sheet can be told from the next; and every sheet on the way through a stack adds its weight to what the scan shows. Weighed like that, TurnLinks, which starts from the published predictions, counts 80, 82 and 91 of every 100 turns that there are in PHerc. 211, 800 and 1447, and AxWraps 105, 95 and 105. It is not right everywhere: in PHerc. Paris 4, far from the axis, it counts many a sheet twice ([limits](#limits)).
 
-![Five sheets of PHerc. 800, one after the other, each with its own fibres; and below, for five scrolls and every program, how many such layers there are for every sheet that it has](docs/layers.jpg)
+![Five sheets of PHerc. 800, one after the other, each with its own fibres; and below, for five scrolls, how many sheets every program counts for every 100 that there are](docs/layers.jpg)
 
-*Above: a stack that I counted by eye before I knew what any program says about it: the same five sheets. Below: `bench/layers.py` asks this of the sheets of any program, in any scroll, and needs no marks ([how, and by what margin](docs/results.md#turns)).*
+*Above: a stack that I counted by eye before I knew what any program says about it: the same five sheets. Below: `bench/weight.py` asks this of the sheets of any program, in any scroll, and needs no marks ([how, and by what margin](docs/results.md#turns)).*
+
+**It ends a sheet where the papyrus is broken off** (new in 1.2.1). Crushed scrolls have lost their corners. The sheets come to the break, end there, and go on behind it. Whoever fills that like any other gap goes straight across, through all the sheets that lie in between, and unrolled it looks like the grain of wood. Here a sheet ends where it would run across the lines of others, or where there is no papyrus near it any more; both sides of the break get their own place along the turn, and the gap between them is as wide as the same corner in the nearest sheet that still has it.
+
+![A broken corner of PHerc. MANB: the sheets of version 1.2.0, which crossed each other there, and those of 1.2.1, which end at the break and go on behind it; and the same turns unrolled](docs/broken.jpg)
+
+*In a thousand slices of PHerc. 800 6.0% of the surface ran across other sheets, now it is 0.6%; and in PHerc. MANB 82.3 of every 100 pieces of papyrus lie on the sheet of their number, 79.1 before ([how that is asked](docs/measurements.md#broken-corners)).*
 
 **It needs nothing prepared:** no umbilicus, no traced sheet, no spiral fit. Two thirds of the scrolls in the open data have no published umbilicus; it finds the axis by itself.
 
@@ -90,6 +97,7 @@ many paths that go around it. How much each kind of relation is believed was lea
 
 * **It is slow.** For PHerc. 332 scrollturns needs two hours; sheetwalk takes two for all of PHerc. Paris 4, on four cores.
 * **It goes wrong at one place, and carries on.** Where sheets are pressed together or glued over some centimetres, one of them can slip to its neighbour, and every number behind that place is one off.
+* **It counts some sheets twice.** Where a sheet has come apart into its two layers, the new marks have a line on each of them. Mostly the count sees that it is one sheet. In PHerc. Paris 4, slices 13328-14448, more than a centimetre from the axis, it often does not, and has some 16 to 21 turns too many for every hundred. Version 1.2.0 said here that scrollturns and TurnLinks pass over sheets there. That was wrong ([the correction](docs/results.md#correction)).
 * **It is not always ahead.** Two of three blind tests in PHerc. Paris 4 came out behind sheetwalk ([both are told](docs/results.md#blind-tests)).
 * **PHerc. 332 is not a blind test.** The settings of `--turns` were chosen on it, and the network that it asks has most likely learnt from fibres of that scroll, as for every program that asks it.
 
@@ -104,7 +112,7 @@ many paths that go around it. How much each kind of relation is believed was lea
 | [docs/walkthrough.md](docs/walkthrough.md) | a first session, step by step |
 | [docs/method.md](docs/method.md) | how it works, step by step |
 | [docs/measurements.md](docs/measurements.md) | where every number comes from, its margin, and how to repeat it |
-| [docs/changes.md](docs/changes.md) | what is new in 1.2.0 |
+| [docs/changes.md](docs/changes.md) | what is new in 1.2.1 and 1.2.0 |
 | [docs/credits.md](docs/credits.md) | data, networks and ideas that come from others, and related programs |
 
 ## Status, licence and credits
@@ -113,6 +121,6 @@ Started on 21 December 2026, public since the 25th, and worked on every day sinc
 
 The code is MIT, and all of it was written for this repository. The scans, predictions and annotations are from the [Vesuvius Challenge open data](https://scrollprize.org/data) (CC BY-NC 4.0, and so are the pictures in `docs/`). `surface` runs a network by Samir Lerognon (MIT), and `--turns` the team's winding surface model; two ideas come from [scrollturns](https://github.com/NikhilGogu/scrollturns) by Nikhil Gogu. The whole list: [docs/credits.md](docs/credits.md).
 
-Who did what: Claude (Claude Code) wrote the code, the measurements and this text. I direct the work and decide what gets published. Two of the ideas behind this version are mine: that a count has to come out the same in whatever direction you cross the scroll, which is how the missing sheets came to light, and that the fibres can tell one sheet from the next, which is how we know that they are there.
+Who did what: Claude (Claude Code) wrote the code, the measurements and this text. I direct the work and decide what gets published. Three of the ideas in it are mine: that a count has to come out the same in whatever direction you cross the scroll, which is how the missing sheets came to light; that the fibres can tell one sheet from the next, so that sheets can be counted where nobody has marked them; and that a sheet has to end where its papyrus is broken off, and not be joined to anything.
 
 axquiles, `.axlg` on Discord

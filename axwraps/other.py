@@ -58,12 +58,12 @@ def crossings(path, lo=(-np.inf,) * 3, hi=(np.inf,) * 3, scale=1.0) -> dict:
             f = store / shard["name"]
             o, d, first, t = (np.load(f / f"{q}.npy") for q in ("ray_origin_zyx", "ray_step_zyx", "crossing_offsets", "crossing_t"))
             r = np.repeat(np.arange(len(o)), np.diff(first))
-            p = at = (o[r] + t[:, None] * d[r]) * scale
+            p = at = tifxyz.scaled(o[r] + t[:, None] * d[r], scale)
             if (f / "crossing_winding.npy").exists():  # one global number per crossing
                 n = np.load(f / "crossing_winding.npy")
                 s = n != np.iinfo(n.dtype).min
             else:  # wraps further out than the start of the ray, which has its own number
-                n, at = np.load(f / "crossing_level.npy").astype(np.int32) + np.load(f / "seed_winding.npy")[r], o[r] * scale
+                n, at = np.load(f / "crossing_level.npy").astype(np.int32) + np.load(f / "seed_winding.npy")[r], tifxyz.scaled(o[r], scale)
                 s = np.ones(len(n), bool)
             sure = np.load(f / "crossing_firmness.npy") / 100 if (f / "crossing_firmness.npy").exists() else np.ones(len(n))
             s &= inside(p)
@@ -76,7 +76,7 @@ def crossings(path, lo=(-np.inf,) * 3, hi=(np.inf,) * 3, scale=1.0) -> dict:
         with np.load(path) as z:
             if not {"position", "turn", "constraint"} <= set(z.files):
                 raise SystemExit(f"{path}: not a count that I know (wraps.npz, constraints.npz of turncount, a winding_inference store or a folder of tifxyz surfaces)")
-            p = z["position"] * scale
+            p = tifxyz.scaled(z["position"], scale)
             s = inside(p)
             p, n, ray, sure = p[s].astype(np.float32), z["turn"][s].astype(np.int32), z["constraint"][s], z["agree"][s].astype(np.float32) if "agree" in z.files else np.ones(s.sum(), np.float32)
             at = p
@@ -106,7 +106,7 @@ def surfaces(folder, lo, hi, scale=1.0) -> dict:
         for sure, most in (("confidence.tif", 100), ("sure.tif", 255)):
             if (f.parent / sure).exists():
                 c = np.clip(tifffile.imread(f.parent / sure)[k // 2::k, k // 2::k] / np.float32(most), 0, 1)
-        p = g[s] * np.float32(scale)
+        p = tifxyz.scaled(g[s], scale)
         b = ((p >= lo) & (p < hi)).all(1)
         P.append(p[b]), S.append(c[s][b]), N.append(np.full(b.sum(), int(m.get("turn", name and name.group())), np.int32))
     if not P or not sum(map(len, P)):

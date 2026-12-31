@@ -48,7 +48,9 @@
    direction is not clear.
 8. **Sheets.** In a crushed scroll the direction seen from the axis is a poor ruler: sheets run towards the axis, or fold back and are met
    twice. So the angle is first bent, smoothly, until it stays the same across a stack of sheets and grows evenly along them (linear least
-   squares, from the direction of every numbered line). With that angle, every wrap is a table of places, height by angle. Lines that turn
+   squares, from the direction of every numbered line). Where a corner of the scroll is broken off, nothing says how far it is from the end of a sheet to where the same sheet goes on behind the break, and the two sides, back to back, can get the same angles. Such places show themselves: one wrap is met twice at one angle, its faces the other
+   way round. Each of them is one more equation, that across the break the angle goes on by as much as the two ends are apart, and the angle is solved again. In a crumpled scroll much looks like such a corner that is none. So they are tried one by one, and one is kept only if with it more of the lines come to lie
+   where the others of their wrap are at the same angle. With that angle, every wrap is a table of places, height by angle. Lines that turn
    out to be far from the sheet of their number are left out, and the unseen parts are filled in the shape of the wraps next to them. Then all
    wraps are laid in one row, as if the scroll were unrolled, and what is not seen moves until every step follows the direction of the layers
    (linear least squares again; the seen parts stay where they are). A gap is seldom empty. Often there is a line that got no number, or the number of the sheet
@@ -60,13 +62,14 @@
    next, also where the papyrus is torn and the prediction has no line. Which of its numbers is which it does not know; the lines that are seen in the cube tell, the nearer ones more, and as many of them as agree with it, so much is it
    believed there. Then we go inwards and outwards from every place that was filled in, up to 36 voxels, to where its count passes through the number of that wrap: this is one more scrap for the sheet to be drawn to, and the best of
    them. It also finds lines with a wrong number. One that is a turn off for some millimetres hardly shows in anything else, but if the network, believed by the lines around, has no sheet of that number within three voxels of the line,
-   and has one further away, the line is let go and its place is filled in with the rest (`passes.py`). Then each sheet is
+   and has one further away, the line is let go and its place is filled in with the rest (`passes.py`). No papyrus goes through its neighbours. So at the end every place of a sheet is held against the lines around it, whatever their number: where more than 30% of those that it touches run across it and not along it, or where none is nearer than a quarter of a millimetre, the sheet ends, and it goes on
+   where it is back on its own line. Then each sheet is
    flattened as rigidly as possible, and written with a point every five voxels, read from the table and not between points further apart: in a crushed scroll the sheets bend within ten.
 9. **The picture.** Each sheet is flat on a grid of its own, and `picture` lays them side by side. First it levels them, all together (least squares, in rounds; what does not fit loses its say): every sheet is turned by a small angle and moved up or down, until the heights of the scan run
    along it as they do along the sheets one to three turns further in and out, at the same place of the turn, and until it begins at the height where the turn before has ended. The heights of the scan alone would not do: a scroll that does not stand straight in it goes up and down once with every turn, but it
    does so in all its sheets alike. This also puts the pieces of a broken turn where they belong. Then every sheet is pushed along the strip. A turn ends where the next one begins, so the last edge of one sheet and the first edge of the next are one and the same line of the papyrus, and that is where they have to meet
-   (compared height by height, over all sheets at once). Nothing is stretched for it, as if the sheets were of stiff paper. So where two edges are not quite parallel a thin white wedge stays open between two turns; the cracks of the papyrus itself come out dark, not white.
-   At the very core the axis runs through the sheets, and a piece that is cut out there can be a ribbon askew on its grid: it is left out, and the program says so. Then the scan is read along the strip, two voxels to each side of the sheet.
+   (compared height by height, over all sheets at once). Where a corner is missing, the gap is as wide as the same corner in the nearest sheet that still has it. Nothing is stretched for it, as if the sheets were of stiff paper. So where two edges are not quite parallel a thin white wedge stays open between two turns; the cracks of the papyrus itself come out dark, not white.
+   At the very core the axis runs through the sheets, and a piece that is cut out there can be a ribbon askew on its grid: it is left out, and the program says so. Then the scan is read along the strip, two voxels to each side of the sheet, and where it shows only air nothing is painted.
 10. **Who is wrong?** When a surface changes number, either the surface or the numbering has moved to the next sheet. A surface that really
    goes from one sheet to the next has to cross the gap between them; when only the numbering is wrong, it never leaves the papyrus.
    `check` follows the surface across the border and reports it.

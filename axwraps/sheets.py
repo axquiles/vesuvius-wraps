@@ -6,7 +6,8 @@ where its line is seen. Entries that do not fit their neighbours are dropped. Wh
 the wraps inside and outside it, joined without a step to what is seen around the gap. That is done twice: the second time without the lines
 that turned out to be far from the sheet of their number. Where the direction of the layers is known, what fills the gaps then follows it
 (``gaps``). Then the sheets take, twice, the lines that pass right next to them in the gaps and have no number, or one that does not fit there.
-Last, what fills the gaps is drawn to the scraps of its own lines that are left in them.
+Last, what fills the gaps is drawn to the scraps of its own lines that are left in them. Where a sheet then goes through the lines of others,
+it has ended: there the papyrus is broken, and nothing is written.
 Each table is then flattened with as little distortion as possible (ARAP) and written as a tifxyz surface.
 
 Limits: folds narrower than about 50 voxels are only partly represented."""
@@ -21,6 +22,9 @@ from pathlib import Path
 import numpy as np
 from numba import njit, prange
 from scipy import ndimage as nd
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 from . import gaps, passes, region, tifxyz
 from .axis import Axis, nearer
@@ -34,6 +38,11 @@ NA = 1571          # table entries in one turn
 DA, DZ = 2 * np.pi / NA, 5.0  # table entry: angle (rad), height (voxels)
 AGAIN = (150, 150)  # rounds in which the gaps take the lines that pass by, and sweeps of ``_fill`` in each
 NEAR = 0.35         # a line without a number, or with one that does not fit, belongs to a sheet that passes nearer than this part of the way to the next one
+TOUCH = 3.0         # a sheet touches the patches of lines, whatever their number, that it passes nearer than so many voxels;
+ALONG, ACROSS = 0.87, 0.77  # they run along it, or across it, when the cosine of the angle between them is more than the first, less than the second
+CUT, AROUND = 0.3, 40.0    # and it ends where this part of those that it touches, so many voxels around, runs across it,
+AIR = 24.0           # or where there is no line at all that is nearer than so many voxels
+PIECES = " bcdefgh"  # a sheet in more than one piece: what comes after its number in their names, the largest first
 
 
 @njit(cache=True, fastmath=True)
@@ -357,11 +366,55 @@ def _surfaces(at, c, u, w, v, shape, processes=6, reach=80, sweeps=(100, 400), l
     return R, V, usable, pitch
 
 
+def _across(x, y, z, usable, tree, normal, threads=6):
+    """Where a sheet (``x``, ``y``: height x angle, at the heights ``z``) goes through the lines of others instead of along its own, or where there are none. No papyrus does that:
+    its sheet has ended there, or is broken, and what was filled in only joins it to where it goes on."""
+    wide = np.hypot(np.diff(x, axis=1), np.diff(y, axis=1))[usable[:, 1:] & usable[:, :-1]]
+    out = np.zeros(usable.shape, bool)
+    if not len(wide) or not tree.n:
+        return out
+    wide = max(float(np.median(wide)), 0.3)
+    rows, cols, soft = 4, int(np.clip(round(4 * DZ / wide), 1, 60)), (10 / DZ, min(10 / wide, 40.0))  # one place every 20 voxels; the direction of the sheet is taken over 10
+    w = nd.gaussian_filter(usable.astype(np.float32), soft) + 1e-6
+    x, y = (nd.gaussian_filter(np.where(usable, q, 0).astype(np.float32), soft) / w for q in (x, y))
+    dx, dy = (np.stack(np.gradient(q)) for q in (x, y))  # down (a step of DZ in z) and along
+    n = np.stack([dy[0] * dx[1] - dx[0] * dy[1], -DZ * dx[1], DZ * dy[1]], -1)[rows // 2::rows, cols // 2::cols]  # z, y, x
+    P = np.stack([np.broadcast_to(z[:, None], x.shape), y, x], -1)[rows // 2::rows, cols // 2::cols]
+    ok = usable[rows // 2::rows, cols // 2::cols] & (np.linalg.norm(n, axis=-1) > 1e-6)
+    P, n = P[ok], n[ok] / np.linalg.norm(n[ok], axis=1)[:, None]
+    count = np.zeros((2, len(P)), np.float32)
+    d, i = tree.query(P, k=6, distance_upper_bound=AIR, workers=threads)
+    for k in range(6):
+        s = np.flatnonzero(d[:, k] < 16)
+        N = normal[i[s, k]]
+        touch, cosine = np.abs(((P[s] - tree.data[i[s, k]]) * N).sum(1)) < TOUCH, np.abs((n[s] * N).sum(1))
+        count[0, s] += touch & (cosine > ALONG)
+        count[1, s] += touch & (cosine < ACROSS)
+    along, across = np.zeros((2, *ok.shape), np.float32)
+    along[ok], across[ok] = count
+    along, across, some = (nd.gaussian_filter(q, (AROUND / (rows * DZ), AROUND / (cols * wide))) for q in (along, across, ok.astype(np.float32)))
+    part = np.where(along + across > 0.15 * some, across / np.maximum(along + across, 1e-6), 0)
+    air = np.zeros(ok.shape, np.float32)
+    air[ok] = ~np.isfinite(d[:, 0])
+    i, j = (np.clip((np.arange(n) - q // 2) / q, 0, m - 1) for n, q, m in zip(out.shape, (rows, cols), part.shape))
+    at = np.meshgrid(i, j, indexing="ij")
+    return ((nd.map_coordinates(part, at, order=1, output=np.float32) > CUT) | (nd.map_coordinates(air, at, order=1, output=np.float32) > 0.5)) & usable
+
+
 def _triangles(shape, use):
     q = np.arange(shape[0] * shape[1]).reshape(shape)
     a, b, c, d = (k.ravel() for k in (q[:-1, :-1], q[:-1, 1:], q[1:, :-1], q[1:, 1:]))
     T = np.concatenate([np.stack([a, b, d], 1), np.stack([a, d, c], 1)])
     return T[use.ravel()[T].all(1)]
+
+
+def _in_one(use):
+    """The largest part of a piece that hangs together: an island in one of its holes has no place on the plane."""
+    T, n = _triangles(use.shape, use), use.size
+    part = connected_components(coo_matrix((np.ones(2 * len(T), bool), (T[:, :2].T.ravel(), T[:, 1:].T.ravel())), shape=(n, n)), directed=False)[1]
+    out = np.zeros(n, bool)
+    out[T[part[T[:, 0]] == np.bincount(part[T[:, 0]]).argmax()]] = True
+    return out.reshape(use.shape)
 
 
 def flatten(X, use, rounds=40):
@@ -472,22 +525,24 @@ def _sheet(job):
     n = np.bincount(l.ravel())
     n[0] = 0
     done = []
-    for i, q in enumerate(q for q in np.argsort(-n)[:4] if n[q] >= least):
+    for i, q in enumerate(q for q in np.argsort(-n)[:len(PIECES)] if n[q] >= least):
         piece = nd.binary_fill_holes(l == q) & usable
         fi, co = np.flatnonzero(piece.any(1)), np.flatnonzero(piece.any(0))
         wide = np.median(np.linalg.norm(np.diff(X, axis=1), axis=2)[piece[:, 1:]])
         every = 2, int(np.clip(round(2 * DZ / wide), 1, 60))
         w = (slice(fi[0], fi[-1] + 1, every[0]), slice(co[0], co[-1] + 1, every[1]))  # flattened with about one point every 2 * DZ voxels, and written from all of them
-        U, stretch = flatten(X[w], piece[w])
-        U = _finer(U, piece[w], *every)
+        use = _in_one(piece[w])
+        U, stretch = flatten(X[w], use)
+        U = _finer(U, use, *every)
         w = tuple(slice(q[0], q[0] + n) for q, n in zip((fi, co), U.shape))
         G, v, a = _grid(X[w], U, (nd.uniform_filter(seen.astype(np.float32), 3)[w], np.broadcast_to(along, seen.shape)[w]), piece[w] & np.isfinite(U), step)
         ok, v = np.isfinite(G[..., 0]), np.nan_to_num(v)
-        full = f"{name}{'' if i == 0 else 'abcd'[i]}"
-        tifxyz.write(Path(out) / full, G * np.float32(scale), step * scale, wrap=int(wrap), seen=round(float(v[ok].mean()), 3), stretch=[round(float(c), 4) for c in stretch],
-                     sense=int(sense), mesh_scale=scale, **(more[0] if more else {}))
+        full = f"{name}{PIECES[i].strip()}"
+        tifxyz.write(Path(out) / full, tifxyz.scaled(G, scale), step * scale, wrap=int(wrap), seen=round(float(v[ok].mean()), 3), stretch=[round(float(c), 4) for c in stretch],
+                     sense=int(sense), mesh_scale=scale, mesh_offset=(scale - 1) / 2, **(more[0] if more else {}))
         np.savez_compressed(Path(out) / full / "seen.npz", seen=(v * 255).astype(np.uint8))
         tifxyz.put(Path(out) / full / "turn.tif", _turns(G, a, wrap, sense, zc, ex, ey))
+        tifxyz.put(Path(out) / full / "along.tif", wrap + sense * a / (2 * np.pi))  # the same with the angle along the wrap, which goes on evenly where a sheet turns back
         done.append(f"  {full}: {G.shape[0]} x {G.shape[1]} points, {ok.sum() * step * step / 1e6:.1f} Mvoxel, {v[ok].mean():.0%} on the prediction, stretch {np.round(stretch, 3).tolist()}")
     return "\n".join(done) or f"  {name}: hardly seen, skipped"
 
@@ -505,7 +560,7 @@ def build(wraps, out, which=None, z=None, angle=(-180.0, 180.0), step=5, least_c
     """Write one tifxyz surface per wrap number in ``which`` (default: all). ``angle``: degrees along the wrap (see ``frame``). ``support``:
     a place is written when this part of what is around it (about 300 voxels in height and 14 degrees along the wrap) is seen; default: 0.3,
     and 0.1 when the gaps follow the direction of the layers. ``offset`` is added to the number in the folder name.
-    ``mesh_scale`` multiplies the coordinates that are written. ``turns``: a folder for the answers of a second network, asked in the gaps (``passes.py``); it looks at the
+    ``mesh_scale``: the coordinates are written in the voxels of a level of the scan that is so many times finer. ``turns``: a folder for the answers of a second network, asked in the gaps (``passes.py``); it looks at the
     ``scan`` (default: the published one that the surface prediction was made on)."""
     t0 = time.time()
     if turns:
@@ -562,7 +617,7 @@ def build(wraps, out, which=None, z=None, angle=(-180.0, 180.0), step=5, least_c
     def pull(R, V, usable):
         lines = [parts[:4]]
         if turns:
-            *more, wrong = passes.ask(R, V, usable, wraps, n0, zc, along, scan, turns, log=log)
+            *more, wrong = passes.ask(R, V, usable, wraps, n0, zc, along, scan, turns, log=log, field=frame.field)
             np.put(V, wrong, False)
             lines.append(more)
         gaps.pull(R, V, usable, *lines, sense=wraps.sense if shape[2] == NA else 0, log=log)
@@ -573,7 +628,18 @@ def build(wraps, out, which=None, z=None, angle=(-180.0, 180.0), step=5, least_c
         support = 0.1 if wraps.directions else 0.3
     ex_, ey_ = wraps.axis(zc)
     os.makedirs(out, exist_ok=True)
-    jobs = [(str(out), f"{prefix}{v + offset:03d}", v + offset, (R[0][v - n0].copy(), R[1][v - n0].copy()), V[v - n0].copy(), usable, ex_, ey_, zc, step, support, 5000, wraps.sense, along, mesh_scale, dict(prediction=str(wraps.path or ""), **({"flat": True} if wraps.flat else {}))) for v in which if V[v - n0].sum() > 5000]
+    near = (wraps.size > 0) & (wraps.centre[:, 0] > zr[0] - 40) & (wraps.centre[:, 0] < zr[1] + 40)
+    tree, normal = cKDTree(wraps.centre[near].astype(np.float64)), wraps.normal[near]
+    jobs, ends = [], []
+    for v in which:
+        x, y, seen = (q[v - n0] for q in (*R, V))
+        if seen.sum() > 5000:
+            cut = _across(x + ex_[:, None], y + ey_[:, None], zc, usable, tree, normal, processes)
+            ends.append((cut & ~seen).sum() / max((usable & ~seen).sum(), 1))
+            jobs.append((str(out), f"{prefix}{v + offset:03d}", v + offset, (x.copy(), y.copy()), seen & ~cut, usable & ~cut, ex_, ey_, zc, step, support, 5000, wraps.sense, along, mesh_scale,
+                         dict(prediction=str(wraps.path or ""), **({"flat": True} if wraps.flat else {}))))
+    del tree, normal
+    log(f"  {np.mean(ends) if ends else 0:.0%} of what was filled in is left out again: it went through the lines of other sheets, or where there are none, {time.time() - t0:.0f} s")
     del R, V
     if at_once <= 1:
         for j in jobs:
@@ -582,4 +648,7 @@ def build(wraps, out, which=None, z=None, angle=(-180.0, 180.0), step=5, least_c
         with ProcessPoolExecutor(at_once, max_tasks_per_child=1) as ex:
             for m in ex.map(_sheet, jobs):
                 log(f"{m}; {time.time() - t0:.0f} s")
+    old = sorted(q.parent.name for q in Path(out).glob("*/meta.json") if q.stat().st_mtime < t0 - 1)
+    if old:
+        log(f"  still in {out} from an earlier run, and not written again: {', '.join(old[:8])}{f' and {len(old) - 8} more' if len(old) > 8 else ''}. ``picture`` takes all that are in a folder: delete what you do not want")
     return [Path(out) / j[1] for j in jobs if (Path(out) / j[1] / "meta.json").exists()]
