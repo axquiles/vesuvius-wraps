@@ -204,17 +204,17 @@ class Wraps:
         d, more = orient(d, axis, depth, log), None
         if turns:
             from .surface import scan_for
-            from .turns import ZOOM, ask, close, outside, relations as counted, roomy
+            from .turns import MOST, ZOOM, ask, close, outside, relations as counted, roomy
             path = getattr(volume, "path", volume)
-            scan, some = scan_for(path, scan), {ZOOM: close(d)}
-            if not made_of(cls._path(volume))["network"]:  # the published predictions leave sheets out where there is room, too; the network of ``surface`` finds them
+            scan, some, own = scan_for(path, scan), {ZOOM: close(d)}, made_of(cls._path(volume))["network"]
+            if not own:  # the published predictions leave sheets out where there is room, too; the network of ``surface`` finds them
                 some[1.0] = roomy(d)
             if not flat:
                 log("the numbers without the second network, to know where the core is")
                 d = cls._directed(d, axis, volume, directions, log)
                 out = outside(cls.solved(d, axis, sense, volume, threshold, log, None, directions))
                 some = {k: s & out for k, s in some.items()}
-            more = counted(d, ask(d, scan, turns, some, log=log), log=log)
+            more = counted(d, ask(d, scan, turns, some, log=log), most=MOST if own else np.inf, log=log)
         w = cls.solved(d, axis, sense, volume, threshold, log, more, directions)
         w.flat = flat
         return w

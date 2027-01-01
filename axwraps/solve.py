@@ -8,12 +8,16 @@ Every relation says something about the difference between the numbers of two pa
   else to leave one out (that a sheet is missing between them). Where there is a map of the density of the sheets it can also say the opposite: that
   the two lines are more likely one sheet (0), or that at least one is missing between them (2 or more)
 
-Some relations are wrong (two sheets glued together, a line that ends, a loose fibre layer that looks like a sheet). We look for the
-numbers that violate the least total weight: least absolute deviations, solved by iteratively re-weighted least squares with conjugate
-gradients on the GPU (or, without one, on all the cores of the processor: ``solve_cpu.py``), then rounded and polished patch by patch. Where the
-halves are cut when rounding matters: a part of the region that hangs together with the rest only loosely lies anywhere between two whole numbers.
-We try several places and keep the one that violates least. (The cost is linear between whole numbers: on average they cost what the real-valued
-solution does, so the best one costs no more.)
+Some relations are wrong (two sheets glued together, a line that ends, a loose fibre layer that looks like a sheet). We look for the whole numbers that violate the least
+total weight: least absolute deviations, solved by iteratively re-weighted least squares. (The cost is linear between whole numbers: the best whole numbers cost no more than
+the best real ones. So nothing is lost by asking for them.) There are two ways to get there:
+
+* With the marks of ``surface``, all the way: on groups of patches of all sizes, and brought to whole numbers by putting together, step by step, what the relations hold
+  together (``levels.py``).
+* With the published predictions, as in version 1.2: conjugate gradients on the GPU (or, without one, on all the cores of the processor: ``solve_cpu.py``), then rounded, with the
+  halves cut at the one of several places that violates least, and polished patch by patch. In a large scroll that stops somewhat short of the best. We know, and keep it: these
+  predictions leave whole sheets out, all the relations around such a place are wrong in the same way, and the numbers that violate the least are not better ones there. (In
+  PHerc. 800, 70 of 100 pairs of places come out right with them, and 74 without. With the marks of ``surface`` it is 94, and 92.)
 
 The angle around the axis makes the number of a spiral jump by one: going round once along the same sheet, you arrive at the next wrap.
 The jump is placed at angle +-180 degrees (straight down in an xy slice), and its sign, the direction in which the scroll is wound, is
@@ -27,9 +31,9 @@ from typing import NamedTuple
 import numpy as np
 from numba import njit, prange
 
-from . import solve_cpu
+from . import levels, solve_cpu
 
-ROUNDS, CUTS = 60, 24      # of the least absolute deviations; places tried when rounding
+ROUNDS, CUTS = 60, 24      # of the least absolute deviations with a published prediction; places tried when rounding
 SURE, LEAST = 3.5, 0.0025  # the winding direction is clear when the other one costs more by so many standard deviations, and by this share
                            # (the noise averages out with more slices; the bias of lines missing on one side of a crushed core does not)
 
@@ -487,6 +491,7 @@ def number(d: dict, sense: int | None = None, log=print, more=None, network=""):
     ``i, j, n[j] - n[i], weight`` (``join.py``)."""
     n = len(d["K"])
     x, first, d = None, 0, {**d, "seam": seams(d) if network else contact_weight(d)}
+    least = levels.least_absolute if network else least_absolute
     if sense is None:
         across = np.abs(d["angle"][d["cb"]] - d["angle"][d["ca"]]) > np.pi
         if not across.any():
@@ -494,7 +499,7 @@ def number(d: dict, sense: int | None = None, log=print, more=None, network=""):
             log("  no sheet crosses the +-180 degree line: the winding direction plays no part here")
         else:
             c = {s: constraints(d, s, network) for s in (1, -1, 0)}
-            sol = {s: least_absolute(n, *q, range(12)) for s, q in c.items()}
+            sol = {s: least(n, *q, range(12)) for s, q in c.items()}
             cost = {s: violation(sol[s], *q) for s, q in c.items()}
             place = d["centre"][c[0][0]]
             sense = 1 if cost[1].sum() <= cost[-1].sum() else -1
@@ -512,15 +517,18 @@ def number(d: dict, sense: int | None = None, log=print, more=None, network=""):
         i, j, lo, hi, pref, w = (np.concatenate([p, q.astype(p.dtype)]) for p, q in zip((i, j, lo, hi, pref, w), (a, b, e, e, e, u)))
     p = _components(n, i, j)
     main = p == np.bincount(p).argmax()
-    x = least_absolute(n, i, j, lo, hi, pref, w, range(first, ROUNDS), x, log)
-    x -= np.angle(np.exp(2j * np.pi * x[main]).mean()) / 2 / np.pi  # most of it lies near whole numbers now
-    log(f"  largest piece {main.mean():.1%}; close to an integer {np.mean(np.abs(x - np.round(x))[main] < 0.15):.1%}")
-    v = rounded(x, i, j, lo, hi, w, pref)
-    start, rel = _neighbours(n, i, j)
-    c = _polish(v, start, rel, i, j, lo, hi, w, pref, 30)
+    x = least(n, i, j, lo, hi, pref, w, range(first, levels.ROUNDS if network else ROUNDS), x, log)
+    if network:
+        v, how = levels.whole(x, i, j, lo, hi, pref, w, _cost, log), f"largest piece {main.mean():.1%}"
+    else:
+        x -= np.angle(np.exp(2j * np.pi * x[main]).mean()) / 2 / np.pi  # most of it lies near whole numbers now
+        log(f"  largest piece {main.mean():.1%}; close to an integer {np.mean(np.abs(x - np.round(x))[main] < 0.15):.1%}")
+        v = rounded(x, i, j, lo, hi, w, pref)
+        start, rel = _neighbours(n, i, j)
+        how = f"polished {_polish(v, start, rel, i, j, lo, hi, w, pref, 30)} patches"
     r = v[j] - v[i]
     bad = (r < lo - 0.5) | (r > hi + 0.5)
     lost = np.bincount(i, w * bad, n) + np.bincount(j, w * bad, n)
     total = np.bincount(i, w, n) + np.bincount(j, w, n)
-    log(f"  polished {c} patches; broken relations {np.average(bad, weights=w):.2%}; wraps {v[main].min()} to {v[main].max()}")
+    log(f"  {how}; broken relations {np.average(bad, weights=w):.2%}; wraps {v[main].min()} to {v[main].max()}")
     return v, (1 - lost / np.maximum(total, 1e-6)).astype(np.float32), main, sense

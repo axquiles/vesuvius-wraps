@@ -6,6 +6,8 @@
 axwraps unroll PHerc0332 folder/
 ```
 
+*This is version 1.3.0, and work goes on. My entry for the monthly prize of December was sent in with version 1.2.0. Since then the sheets end where the papyrus is broken off (1.2.1), the count is better, and the fibres show where to look for what is still wrong (1.3.0). One argument of that entry did not hold, and [is corrected here](docs/results.md#correction). [Everything that changed](docs/changes.md).*
+
 **Against the other programs,** at places that people traced, counted or followed by hand. As of 31 December 2026 ([every table](docs/results.md); [where each number comes from, and its margin](docs/measurements.md)):
 
 | | AxWraps | the others |
@@ -13,13 +15,15 @@ axwraps unroll PHerc0332 folder/
 | **How close its sheets stay to the papyrus:** points of 313 fibres within 38 microns of the sheet of their turn, in a part of PHerc. Paris 4 where nothing was chosen | **85.0%** | scrollturns 67.4%, VOLUTA 64.1%, sheetwalk 62.3%, TurnLinks 59.7% |
 | the same, for the 22 fibres that the team holds out in PHerc. 332 | **87.0%** | scrollturns 84.9%, Forrest 78.3% |
 | **The team's own benchmark of PHerc. 332,** where it is ahead of all eleven spiral fits of the team in all four figures: points of the hand-drawn lines within a quarter of a winding | **79.3%** (80.5% ᵇ) | scrollturns 75.4% (80.6% ᵇ), Forrest 73.7% (74.2% ᵇ), the best of those fits 60.0% |
-| **The count, along a sheet:** 1,040 pairs of traced patches of PHerc. 211, 800 and 1447 with the right number of turns between them | **94.6%** | TurnLinks 86.8%, sheetwalk 82.8% |
+| **The count, along a sheet:** 1,040 pairs of traced patches of PHerc. 211, 800 and 1447 with the right number of turns between them | **96.1%** | TurnLinks 86.8%, sheetwalk 82.8% |
 | **Sheets that it marks,** of every 100 that there are: in slices 1792-4608 of PHerc. 332, by the lines that people drew | **93** | the published prediction 81 |
 | **Turns that it counts,** of every 100 that there are in PHerc. 211, 800 and 1447, [by the weight of the papyrus](docs/results.md#turns) | **105, 95 and 105** | TurnLinks 80, 82 and 91 |
 | *Not first:* the same in the outer half of a part of PHerc. Paris 4, where ours counts many a sheet twice | 121 | scrollturns 104, TurnLinks 99 |
 | *Not first:* the count on the whole, from the published prediction alone: points of 1,378 traced patches of thirteen scrolls on the right wrap | 89.5% | TurnLinks 91.2% (twelve of the scrolls, with sheetwalk's count as a second opinion), sheetwalk 81.5% |
 | *Not first:* held-out patches of PHerc. 332, grown on the published prediction: the area on one winding | 81.1% (86.3% if our sheets are moved onto its lines ᵃ) | TurnLinks 91.3%, sheetwalk 88.1% (both in the table of TurnLinks), Forrest 86.9% |
 | *Not first:* surfaces traced on the published prediction of PHerc. Paris 4, points covered with the right number | 69.0% (76.1% ᵃ) | sheetwalk 75.1%, scrollturns 65.8%, VOLUTA 63.6% |
+
+The count along a sheet is that of version 1.3.0, the other rows are 1.2: of what was asked again with the sheets of 1.3.0, nothing got worse by more than 0.2 points ([both, side by side](docs/changes.md)).
 
 ᵃ Both were made on the lines of the published prediction. With our sheets moved onto those lines we get the figure in brackets (tried with version 1.2.0), but then they lie further from the fibres that people followed in the scan itself (85.2% became 81.3% in the first row), so they stay where they are.
 
@@ -45,6 +49,7 @@ More scrolls, the places where it went wrong as well: [docs/gallery.md](docs/gal
 | the numbers | one flat tifxyz surface per wrap, with the gaps filled in | `sheets` |
 | the surfaces, or the numbers | pictures: the scroll unrolled, or slices with every line in the colour of its wrap | `picture`, `draw` |
 | a surface that anybody has traced | the places where it moves to another sheet | `check` |
+| one surface for every wrap, from this program or another | the places where a sheet was passed over, and those where two surfaces run on one sheet: the fibres of the papyrus tell | `fibres` |
 | a spiral fit to start | its inputs, without any human geometry | `export` |
 | counts of one scroll by several programs | one count out of all of them | `join` |
 | a piece that is no scroll but a stack of flat layers | one surface per layer | `unroll --flat` |
@@ -60,6 +65,12 @@ More scrolls, the places where it went wrong as well: [docs/gallery.md](docs/gal
 ![Five sheets of PHerc. 800, one after the other, each with its own fibres; and below, for five scrolls, how many sheets every program counts for every 100 that there are](docs/layers.jpg)
 
 *Above: a stack that I counted by eye before I knew what any program says about it: the same five sheets. Below: `bench/weight.py` asks this of the sheets of any program, in any scroll, and needs no marks ([how, and by what margin](docs/results.md#turns)).*
+
+**And it shows where to look** (new in 1.3.0). `fibres` asks this between every surface and the next, all over the scroll. Nobody has to mark anything: what one sheet looks like it learns from the scroll itself. It corrects nothing, and where it cannot tell it says so.
+
+![A map of a thousand slices of PHerc. 800: a strip for every wrap, grey where there is one sheet from this surface to the next, blue where two surfaces run on one sheet, red where a sheet was passed over](docs/fibres.jpg)
+
+*A thousand slices of PHerc. 800. Every strip is a wrap, once around from left to right. Grey: surely one sheet, 77.5% of the places. Pale: it cannot be told. Blue, 2.3%: two surfaces run on one sheet. Red, 0.2%: a sheet was passed over ([how sure that is](docs/results.md#fibres)).*
 
 **It ends a sheet where the papyrus is broken off.** Crushed scrolls have lost their corners. The sheets come to the break, end there, and go on behind it. Whoever fills that like any other gap goes straight across, through all the sheets that lie in between, and unrolled it looks like the grain of wood. Here a sheet ends where it would run across the lines of others, or where there is no papyrus near it any more; both sides of the break get their own place along the turn, and the gap between them is as wide as the same corner in the nearest sheet that still has it.
 
@@ -90,7 +101,7 @@ Every step is a command of its own, with more options: [docs/usage.md](docs/usag
 ![Six steps in a piece of a slice of PHerc. 139: the scan, the patches, what they say about each other, one number for every patch, the sheets, the scroll unrolled](docs/how_it_works.jpg)
 
 Every two patches that touch, or that face each other, or that the grain of the papyrus leads to from one another, say something about the difference of their numbers: 0, 1, or "one is missing here". Many of these relations are wrong: sheets that are glued, layers that
-peel off, holes. Following a surface step by step, one wrong step is enough to end up on the neighbour, and everything after it is wrong as well. Here all of them are solved at once, over millions of patches, for the numbers that break the fewest, and a wrong one loses against the
+peel off, holes. Following a surface step by step, one wrong step is enough to end up on the neighbour, and everything after it is wrong as well. Here all of them are solved at once, over millions of patches, for the numbers that break the least of them, and a wrong one loses against the
 many paths that go around it. How much each kind of relation is believed was learnt from short stretches of two scrolls where people have traced the sheets; for every other scroll it stays the same. Step by step: [docs/method.md](docs/method.md).
 
 ## Limits
@@ -112,7 +123,7 @@ many paths that go around it. How much each kind of relation is believed was lea
 | [docs/walkthrough.md](docs/walkthrough.md) | a first session, step by step |
 | [docs/method.md](docs/method.md) | how it works, step by step |
 | [docs/measurements.md](docs/measurements.md) | where every number comes from, its margin, and how to repeat it |
-| [docs/changes.md](docs/changes.md) | what is new in 1.2.1 and 1.2.0 |
+| [docs/changes.md](docs/changes.md) | what is new in 1.3.0, 1.2.1 and 1.2.0 |
 | [docs/credits.md](docs/credits.md) | data, networks and ideas that come from others, and related programs |
 
 ## Status, licence and credits

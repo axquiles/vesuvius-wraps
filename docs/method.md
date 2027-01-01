@@ -21,7 +21,7 @@
    size first: between the 40th and the 48th turn of PHerc. 332 it is right about 86% of the pairs of patches in a cube, 45% without enlarging. Where there is more room it is the other way round. So where the usual way from one line to the next is shorter than 10.5 voxels it is asked with the scan enlarged twice.
    Where that way is longer than 12 voxels it is asked with the scan as it is, if the lines come from a published prediction: those leave out one sheet after the other in some corners, and the lines that are left look like neighbours. The network of `surface` finds most of these sheets. (In PHerc. 1447 97% of the lines of the published prediction are more than 12 voxels from the next one, and 24% of those of
    `surface`.) Counted like that the network loses its way sooner: in PHerc. 139 it is right about three of four pairs of patches that are one turn apart, and about one of two that are four turns apart. But a sheet that the prediction leaves out is missing between two lines that are next to each other, so there it is asked only about patches that are
-   near to each other, and not believed at all in a cube where it leaves one line and the next on the same turn, nor in one where it counts less than 0.85 of the turns that the published map of the density of the sheets has between the same lines: where they are pressed together it misses sheets, too, as long as the scan is not enlarged.
+   near to each other, and not believed at all in a cube where it leaves one line and the next on the same turn, nor in one where it counts less than 0.85 of the turns that the published map of the density of the sheets has between the same lines: where they are pressed together it misses sheets, too, as long as the scan is not enlarged. With the scan enlarged its mistake is the other one: a sheet that has come apart into its two layers looks like two. So there, with the marks of `surface`, a cube is not believed where it counts more than 1.3 times the turns that this map has (one cube of eight in a thousand slices of PHerc. 800, one of six in PHerc. 332).
    It is asked in every second layer of cubes: a turn that is lost is lost all the way around, and has to be paid for in every cube on its way.
    It is not asked in the first 24 turns around the axis, going by numbers that are worked out without it. In the core the sheets have come apart into their two layers in many places, and from close by two layers look like two
    sheets pressed together: asked there as well, it put two turns too many into the first twenty of PHerc. 332.
@@ -37,11 +37,17 @@
    ![Depth in four scrolls: round, squashed, flattened and folded, with the axis found in each](depth.png)
 
    *Depth (blue, from the outside to the core) and the axis that was found (orange ring), from the surface prediction alone.*
-6. **One global problem.** Every relation is a constraint on the difference of two numbers. Many are wrong: sheets that are glued, layers
-   that peel off, holes. A robust solution (least absolute violations, over millions of patches at once) lets the wrong ones lose against
-   the many paths that go around them. This is what following a surface locally cannot do. Then the numbers are rounded, at the place that breaks the
-   fewest relations, and polished one patch at a time. The confidence of a patch is the share of its relations that hold. `join` adds the relations of other counts here, with a fifth
-   of the weight of our own (`--weight`), whatever the number of their rays.
+6. **One global problem, solved to the end.** Every relation is a constraint on the difference of two numbers. Many are wrong: sheets that are glued, layers that peel off, holes. The count that breaks the least of them, each by its weight (least absolute violations, over millions of patches at once), lets the wrong ones lose against the many
+   paths that go around them. This is what following a surface locally cannot do.
+
+   To find that count is hard, because what is known at one end of a sheet has to reach the other, and a sheet is thousands of patches long. Handed on from patch to patch it does not get there in time, and then a whole stretch of many sheets stays one off, though the right number would break less. So the patches are put together, those that are tied the most
+   first, into groups, these into larger ones, and so on, until some hundreds are left that are solved at once; what comes out is handed back down (algebraic multigrid, `levels.py`). Five steps or so are enough, however large the scroll. Then the whole numbers. Between two of them the cost of a relation changes evenly, so the best whole numbers cost no more than
+   the best numbers of any kind. Patches that by now are held a whole number of turns apart are put together for good, the groups are solved again, and what is left in the end is rounded, at the place that breaks the least. On small problems, where linear programming can say what the best is, this finds it. It needs no graphics card.
+
+   That is for the marks of `surface`. With a published prediction the count stays that of version 1.2, which stops short of the least on purpose. These predictions leave whole sheets out. Around such a place all the relations are wrong in the same way, and a count that breaks less need not be a better one: in PHerc. 800 it is worse
+   ([measured](measurements.md#the-same-relations-solved-to-the-end)).
+
+   The confidence of a patch is the share of its relations that hold. `join` adds the relations of other counts here, with a fifth of the weight of our own (`--weight`), whatever the number of their rays.
 7. **Winding direction.** Going once around the axis along a sheet, the count goes up by one, or down by one. The region is solved both
    ways: with the wrong sign every sheet that goes round arrives two wraps off, so many more relations break. The wrong one has to cost at
    least 0.25% more, and 3.5 times the noise of that difference (measured over blocks of 128 voxels). Otherwise the program says that the
@@ -73,3 +79,6 @@
 10. **Who is wrong?** When a surface changes number, either the surface or the numbering has moved to the next sheet. A surface that really
    goes from one sheet to the next has to cross the gap between them; when only the numbering is wrong, it never leaves the papyrus.
    `check` follows the surface across the border and reports it.
+11. **Is there one sheet from every surface to the next?** The papyrus tells (`fibres`). A sheet of it is two layers of strips, glued one on the other: in one the fibres run along the wrap, in the other along the height of the scroll. So on the way from one surface to the next they lie along the wrap, stand up, and lie along it again, once. Where a sheet was passed over they do so
+   twice, and where two surfaces run on one sheet they get only half way. What lies between every surface and the next is laid flat, square by square, and at 17 depths the scan is asked which way the fibres run, in tiles half a millimetre wide. One tile says little; together with those around it, over some 3 mm, it says a lot. What one sheet looks like is another thing in every scroll, so
+   nobody says it beforehand. Most of the surfaces are right, and they teach it: two steps taken as one look like a sheet that was passed over, and half a step like one that was counted twice (logistic regression). Every wrap is judged by what others have taught, never by itself, so the program can also say how much of what is wrong it would see.

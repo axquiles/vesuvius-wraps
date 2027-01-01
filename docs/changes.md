@@ -1,5 +1,43 @@
 # What changed
 
+## 1.3.0
+
+**Where was a sheet passed over? (`fibres`)** A count can be wrong without anything in its numbers showing it. The papyrus shows it: a sheet is one layer of fibres that run along the wrap and one of upright ones, so between two surfaces that follow each other they have to lie, stand up and lie again, once. Twice, and a sheet was passed over; half of it, and both surfaces run on one sheet. `axwraps fibres sheets/ -o fibres.png` asks that everywhere, and writes a map, the places as points for VC3D, and next to every surface how many sheets there are to the next one. Nobody has to mark anything: what one sheet looks like it learns from the surfaces themselves, most of which are right. It corrects nothing, it shows where to look; and it says how much of what is wrong it would see.
+
+![What the fibres do between one surface and the next: one sheet, two, and half of one; and a map of a thousand slices of PHerc. 800](fibres.jpg)
+
+**The count that breaks the least (`number`).** The numbers of all patches are solved for at once, for the count that breaks the least of what they say about each other. The solver used until now stopped before it got there: what is known at one end of a sheet did not reach the other end in time, and where many sheets are off by one together nothing moved them any more. The new one gets there, without a graphics card: under eight minutes for the 4.5 million patches of a thousand slices of PHerc. 800, on a processor with ten cores. This is for the marks of `surface`, so for everything that `unroll` does with a graphics card. From a published prediction (`unroll --quick`, or `number --scroll`) the count stays as it was: those predictions leave whole sheets out, and there the count that breaks the least is not the best one ([measured](measurements.md#the-same-relations-solved-to-the-end)).
+
+**One sheet that looks like two (`number --turns`).** Where sheets are pressed together the second network is asked with the scan enlarged, and then it sees two sheets in one that has come apart into its two layers. So with the marks of `surface` a cube where it counts more than 1.3 times the turns that the team's map of the density of the sheets has is no longer believed: one of eight in PHerc. 800, one of six in PHerc. 332.
+
+| right, of every 100 | 1.2.1 | 1.3.0 |
+|---|---|---|
+| 1,040 pairs of traced patches of PHerc. 211, 800 and 1447: the number of turns between them | 94.6 | 96.1 |
+| ... PHerc. 211 | 99.1 | 99.1 |
+| ... PHerc. 800 | 88.7 | 91.1 |
+| ... PHerc. 1447 | 97.9 | 100.0 |
+| PHerc. 332, points of the 51 hand-drawn lines: the number of their wrap | 91.4 | 91.5 |
+| ... anchors on its 172 fibres | 77.5 | 77.5 |
+| PHerc. Paris 4, slices 13328-14448, pairs of points that people counted | 100.0 | 100.0 |
+| PHerc. Paris 4, points of 313 fibres within 38 µm of the sheet of their turn | 85.0 | 85.1 |
+| PHerc. 332, the same for the 51 lines | 92.7 | 92.8 |
+| ... and for the 172 fibres | 83.8 | 83.7 |
+| the team's benchmark of PHerc. 332: lines within a quarter of a winding | 79.3 | 79.5 |
+| ... within half a winding | 93.7 | 93.8 |
+| ... patches, area on one winding | 81.1 | 81.0 |
+| ... fibres on a wrong winding (less is better) | 15.5 | 15.4 |
+| PHerc. 1592, a stack of flat layers: points of the layers of PHYLLO, layer by layer, on a single one of ours ᵃ | 87.5 | 86.7 |
+
+ᵃ PHYLLO is another program, not people, and where the two part either can be wrong. Of its 91 layers 21 agree better with ours than before and 17 worse; on the mean of the layers that is no difference (-3.0 to +1.5 points).
+
+It is the count along a sheet that gains. The sheets of PHerc. 332 and Paris 4 are as good as before: nothing that people drew or followed there got worse by more than 0.2 points. How the limit was chosen, and what each of the two changes does alone: [measurements](measurements.md#the-same-relations-solved-to-the-end).
+
+**What it does not put right:** the turns too many in the outer half of that part of PHerc. Paris 4. The count has as many there as before ([results](results.md#correction)).
+
+**The graphics card is free sooner.** `sheets --turns` lets go of its memory when the network has said what it has to say, and not when the last sheet is written.
+
+To count an old run again, delete `wraps.npz`, `gaps/`, `sheets/` and `unrolled.jpg` in its folder, and give the same command: what the two networks have said is kept.
+
 ## 1.2.1
 
 **A sheet ends where the papyrus is broken.** Crushed scrolls have lost their corners in many places. The sheets come to the break, end there, and go on behind it, and `sheets` used to fill that in like any other gap: straight across, through all the sheets that lie in between. In the picture it looked like the grain of wood, at the same place of every turn. No papyrus goes through its neighbours. So now every place of a sheet is held against the lines around it, whatever their number: where more than 30% of those that it touches run across it and not along it, or where there is none within a quarter of a millimetre, the sheet ends, and it goes on where it is back on its own line.

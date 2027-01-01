@@ -24,16 +24,16 @@ are asked at the same points. The first column is what `unroll` does on a graphi
 | **PHerc. 211, 800 and 1447**, the same, but only between patches that the network of `surface` has not learnt from: 1,040 pairs ³ | **94.6%** | 87.7% | 80.5% | 74.9% | 82.8% |
 | **PHerc. 139, 332 and 1451**, fibres followed by hand: points on the wrap of their fibre, mean of the three | | | 68.9% | 66.1% | 66.5% |
 
-⁰ 1.2.1 counts as 1.2.0 does; what it changes is the sheets. ¹ The team's best fit has 88.0%, and [scrollturns](https://github.com/NikhilGogu/scrollturns) has 94.0%: for this scroll it is the best count there is. The second look of `surface` was chosen
+⁰ 1.2.1 counts as 1.2.0 does; what it changes is the sheets. 1.3.0 counts better along a sheet when it starts from the scan: 96.1% of the 1,040 pairs of PHerc. 211, 800 and 1447. In PHerc. 332 and in the first part of PHerc. Paris 4 it is level, 91.5% and 100.0% ([measurements](measurements.md#the-same-relations-solved-to-the-end)); the other rows were not asked again, and from a published prediction it counts as 1.2 does. ¹ The team's best fit has 88.0%, and [scrollturns](https://github.com/NikhilGogu/scrollturns) has 94.0%: for this scroll it is the best count there is. The second look of `surface` was chosen
 on these lines, so ours is not a blind result. ² An easy part of the scroll: the difference to sheetwalk is within the noise. And 96 of every 100 of these pairs lie within 11 mm of the axis. Further out people have counted only 11 turns, in five short groups, and there ours has turns too many ([below](#correction)). ³ The network of `surface` learnt from ATLAS-15k, so the first column is not judged by those patches, nor by pairs of ATLAS-30K that lie within half a millimetre of them. That `--turns` asks where the sheets have room was tried first on
 PHerc. 139 and 800; of the others nothing was looked at with it before, and there it is ahead as well (85.6% of all points and 91.6% of the pairs right, sheetwalk 79.0% and 87.2%). PHerc. 139 is counted on its common scan here. On the finer one, which the program takes by itself, all of its pairs come out right (sheetwalk, which took that one: 98.3%). 97% of the points have a number here, 90% in sheetwalk. ⁴ Where the sheets are pressed together `--turns` is little help without `surface`: the published prediction leaves out many of them there, and without enlarging the scan the network misses them, too. `unroll` marks the sheets again first.
 
 [TurnLinks](https://github.com/marttibot/turnlinks) published its windings of twelve of the thirteen scrolls on 29 and 30 December, solved from the same predictions with sheetwalk's count as a second opinion. At the same points of those twelve it has 91.2% of the points of the patches right and AxWraps 89.5% (1.7 points less, 1.1 to 2.4); on the pairs the two are level.
-Against what `unroll` does, which marks the sheets of the scan again, it is behind: 86.8% of the 1,040 pairs of PHerc. 211, 800 and 1447, AxWraps 94.6% ([measurements](measurements.md#turnlinks-on-the-same-scrolls)).
+Against what `unroll` does, which marks the sheets of the scan again, it is behind: 86.8% of the 1,040 pairs of PHerc. 211, 800 and 1447, AxWraps 96.1% ([measurements](measurements.md#turnlinks-on-the-same-scrolls)).
 
 ## The sheets
 
-By the rule that scrollturns published: how many points of the lines that people drew are less than 38 microns from the sheet of their own turn. *Forrest* are the two unwraps of the whole scroll that Forrest McDonald has published.
+By the rule that scrollturns published: how many points of the lines that people drew are less than 38 microns from the sheet of their own turn. *Forrest* are the two unwraps of the whole scroll that Forrest McDonald has published. Ours are those of 1.2.1; with 1.3.0 the first column is 85.1, 92.8 and 83.7% in the first three rows.
 
 | | `sheets --turns` | `sheets` | scrollturns | VOLUTA | sheetwalk | Forrest, 24 Dec. | Forrest, 29 Dec. |
 |---|---|---|---|---|---|---|---|
@@ -112,8 +112,23 @@ So TurnLinks, which starts from the published predictions, passes over sheets in
 
 *Above: a stack that I counted by eye before I knew what any program says about it: the same five sheets. Below: the table. `bench/weight.py` asks this of the sheets of any program, in any scroll, and needs no marks ([how, and by what margin](measurements.md#how-many-turns-there-are)).*
 
+<a name="fibres"></a>
+And where are they missing? `axwraps fibres` asks between every surface and the next, all over the scroll. It first learns from the surfaces themselves what one sheet looks like, and tries itself on places where the answer is known: two steps taken as one, and half a step.
+
+![A map of a thousand slices of PHerc. 800: a strip for every wrap, grey where there is one sheet from this surface to the next, blue where two surfaces run on one sheet, red where a sheet was passed over](fibres.jpg)
+
+| our sheets of | it sees, where two steps are taken as one | where half a step is | surely one sheet | surely two | surely half of one | it cannot tell |
+|---|---|---|---|---|---|---|
+| PHerc. 800, slices 11520-12544 | 87% | 47% | 77.5% | 0.2% | 2.3% | 20.0% |
+| PHerc. 211, slices 8960-9984 | 91% | 66% | 87.0% | 0.2% | 2.0% | 10.8% |
+| PHerc. 332, slices 1800-4500 | 81% | 23% | 61.6% | 0.5% | 1.9% | 36.0% |
+
+The first two figures of a row say how much of what is wrong it would see; the others, what it says of our sheets. *Two*: a sheet was passed over. *Half of one*: two surfaces run on the same sheet, where it has come apart into its layers, or where the count has a turn too many. In the core of a scroll, and where the papyrus is torn, it often cannot tell. And it needs surfaces that stay on the written face of their sheet: when they do not, it says nothing at all ([more](measurements.md#what-the-fibres-say-everywhere)).
+
 <a name="correction"></a>
 **A correction (31 December).** In the outer half of that part of PHerc. Paris 4 it is AxWraps that is wrong. It has some 16 to 21 turns too many for every hundred, because it often takes a sheet that has come apart for two. scrollturns and TurnLinks count right there: of the 272 turns that people counted that far out in slices 13328-17300 the one has 271 and the other 265. Version 1.2.0 said the opposite on this page. It had counted the layers of fibres, of which every sheet has one that lies along the wrap (`bench/layers.py`), and found 0.99 of them for every sheet of ours and 1.12 and 1.15 for theirs. But that was the mean of the whole. Near the axis, where the marks of people confirm the count of all three, there are 1.09, 1.14 and 1.15: that is what a right count has in this scroll. Further out it is 0.90 for ours, 1.08 and 1.13 for theirs. In the other three scrolls the fibres and the weight say the same. What it means for the sheets: a turn too many is a piece of papyrus that is written twice, and everything outside of it has a number that is too high. The tables further up are not touched by it, because they follow lines and fibres along one sheet.
+
+**How many of them are ours?** Most, but not all. At the places where AxWraps has two sheets and scrollturns one, the fibres of the papyrus show two in about three of ten (23 to 47%). In another part of the scroll where the counts differ in the same way, slices 15104-16128, it is about six of ten (46 to 71%). There people also counted more than 11 mm from the axis: 212 turns, in 37 groups of points. AxWraps has 224, twelve too many and none missing. scrollturns has 210, but that is five too many and seven missing.
 
 ![Four scrolls, one place of each: the scan, the lines of the published prediction, and those of surface](marked.jpg)
 

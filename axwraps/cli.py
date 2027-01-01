@@ -1,4 +1,4 @@
-"""Command line: axwraps {unroll,surface,axis,number,join,check,sheets,picture,export,draw}."""
+"""Command line: axwraps {unroll,surface,axis,number,join,check,sheets,picture,fibres,export,draw}."""
 from __future__ import annotations
 
 import argparse
@@ -116,6 +116,13 @@ def main(argv=None):
     q.add_argument("--scan", help="when the scan is not a published one: path or URL of the level of the zarr volume that the surface prediction was made on")
     q.add_argument("--mesh-scale", type=float, help="multiplies the mesh coordinates (default: what undoes the --mesh-scale of sheets)")
     q.add_argument("--sense", type=int, choices=(-1, 1), help="1: the winding grows clockwise in a slice, -1: the other way (default: as numbered)")
+    q = s.add_parser("fibres", help="ask the fibres of the papyrus from every surface to the next: where was a sheet passed over, where was one counted twice? It needs no marks of people")
+    q.add_argument("sheets", help="the folder that sheets has written, or one of another program with a tifxyz surface per wrap and the winding at every point (turn.tif); PATH*0.25 when those are in voxels of the whole scan")
+    q.add_argument("-o", "--out", default="fibres.png", help="a map of all of it, png or jpg. Next to it, as .json, the places as points for VC3D; and in the folder of every surface between.tif, how many sheets there are to the next one")
+    q.add_argument("--wraps", dest="which", type=int, nargs=2, metavar=("W0", "W1"), help="from one wrap to another (default: all)")
+    q.add_argument("--z", type=int, nargs=2, metavar=("Z0", "Z1"), help="only these slices of the scan")
+    q.add_argument("--scan", help="when the scan is not a published one, or for surfaces of another program: path or URL of the level of the zarr volume, best at 8 to 10 microns")
+    q.add_argument("--processes", type=int, default=6)
     q = s.add_parser("export", help="write inputs for the spiral fit: winding-inference crossings, relative windings and umbilicus")
     q.add_argument("wraps")
     q.add_argument("out")
@@ -149,6 +156,10 @@ def main(argv=None):
     if a.do == "picture":
         from .picture import picture
         picture(a.sheets, a.out, a.scan, a.mesh_scale, a.sense, a.rows, a.width, a.which, a.z)
+        return
+    if a.do == "fibres":
+        from .fibres import fibres
+        fibres(a.sheets, a.out, a.scan, a.which, a.z, a.processes)
         return
     from .region import Wraps
     if a.do == "axis":

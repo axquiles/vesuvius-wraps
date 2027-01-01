@@ -17,6 +17,10 @@ turn apart, and for one of two that are four turns apart. But the sheet that is 
 lines that are next to each other on one turn is not believed. Nor is a cube where it counts less than ``AGREE`` of the turns that the published map of the density of the sheets has between the same lines, if the scroll has one: the two see the scan
 in different ways, and where the sheets are pressed together the network loses turns that the map has. (In PHerc. 332, where it should have been asked with the scan enlarged, half of what it says in such cubes is right, and three quarters in the others.)
 
+With the scan enlarged it is the other way round again: what it does wrong there is to see two sheets in one that has come apart into its layers. So a cube where it counts more than ``MOST`` times the turns that
+the map has is not believed either. (That is one cube of eight in PHerc. 800, where a third of what it says in such cubes is right, and one of six in PHerc. 332.) Only with the marks
+of ``surface``: the published predictions leave whole sheets out, and there this network is the one that knows.
+
 It is wrong as well, in one cube of ten or so, and then a piece of some centimetres comes out one turn off, with everything around it right. That is why it is not believed
 the same in every cube, and why with its relations the surest contacts count for more: such a piece has to be cut out of sheets that go on.
 """
@@ -48,7 +52,7 @@ FIRM, FEWEST = 1.3, 10  # contacts that weigh more than FIRM are one sheet: a cu
 SEAM, TIMES = 1.25, 8   # contacts that weigh more than SEAM weigh TIMES as much where the network is heard
 SURE = np.array([1, 1, 0.85, 0.75, 0.68, 0.6, 0.52, 0.45], np.float32)  # what a relation counts for, by the turns between the two: the more, the more often it is wrong
 NEAR, NEAREST = np.array([1, 1, 0.45, 0.15, 0.05, 0], np.float32), 12   # the same with the scan as it is, and of how many taken at random the nearest are asked about there
-AGREE = 0.85  # there it has to count so much of the turns that the map of the density has, in which a sheet is SHEET
+AGREE, MOST = 0.85, 1.3  # there it has to count so much of the turns that the map of the density has, in which a sheet is SHEET; and not more than MOST times as many with the scan enlarged
 
 
 def network(folder=CACHE / "networks", log=print):
@@ -221,17 +225,17 @@ def _partners(start, patch, turn, x, many, tries):
     return out
 
 
-def relations(d: dict, said: dict, weight=WEIGHT, many=PARTNERS, log=print):
+def relations(d: dict, said: dict, weight=WEIGHT, many=PARTNERS, most=MOST, log=print):
     """What the network said, as relations for ``solve.number``: ``i, j, n[j] - n[i], weight``.
 
     Between every patch and ``many`` others of its cube, taken at random: it is over several turns that a lost one shows. In the cubes where the scan was not enlarged, the
-    nearest of ``NEAREST``. The last ones are the surest contacts, ``TIMES - 1`` times again."""
+    nearest of ``NEAREST``. The last ones are the surest contacts, ``TIMES - 1`` times again. ``most``: see ``MOST``."""
     cube, patch, turn = said["cube"], said["patch"], said["turn"].astype(np.float32)
     n = cube.max(initial=-1) + 1
     plain = np.asarray(said["zoom"]) == 1 if "zoom" in said else np.zeros(n, bool)  # the cubes where the scan was not enlarged
     # which way it counts in every cube: the lines next to each other in it, whose order is known, say so. And how far it is believed there: what surely is one sheet has to be
     # on one turn, and where it puts many lines that are next to each other two turns apart it is lost; or, in the scan as it is, on one turn, or where it counts less than the
-    # map of the density of the sheets
+    # map of the density of the sheets, or, in the scan enlarged, many more
     where = np.full(len(d["K"]), np.nan, np.float32)
     up, whole_sheets, skipped, merged, agrees, dense = np.zeros(n), np.full(n, 0.9, np.float32), np.zeros(n, np.float32), np.zeros(n, np.float32), np.ones(n, bool), d.get("turns")
     seams = solve.seams(d)
@@ -248,9 +252,10 @@ def relations(d: dict, said: dict, weight=WEIGHT, many=PARTNERS, log=print):
         where[patch[s]] = turn[s]
         e = np.concatenate([pairs[first[p]:first[p + 1]] for p in patch[s]] or [np.zeros(0, int)])
         q = (where[d["nb"][e]] - where[d["na"][e]]) * d["side"][e]
-        if plain[c] and dense is not None:
+        if dense is not None:
             k = np.isfinite(q) & (dense[e] >= 0)
-            agrees[c] = k.sum() < 3 * FEWEST or abs(q[k].sum()) >= AGREE * dense[e][k].sum() / SHEET
+            says, has = abs(q[k].sum()), dense[e][k].sum() / SHEET
+            agrees[c] = k.sum() < 3 * FEWEST or (says >= AGREE * has if plain[c] else says <= most * has)
         q = q[np.isfinite(q)]
         up[c] = q.sum()
         q = q * np.sign(up[c])
@@ -274,7 +279,7 @@ def relations(d: dict, said: dict, weight=WEIGHT, many=PARTNERS, log=print):
     w = weight * trust[cube[e]] * np.where(plain[cube[e]], NEAR[np.minimum(np.abs(t), len(NEAR) - 1)], SURE[np.minimum(np.abs(t), len(SURE) - 1)])
     s &= w > 0
     log(f"  {n} cubes, {s.sum()} relations between patches that are {np.median(np.abs(t[s])) if s.any() else 0:.0f} turns apart (the middle one); it counts inwards in {np.mean(up < 0) if n else 0:.0%} of the cubes"
-        + (f"; in {(~agrees).sum()} it counts fewer turns than the map of the density of the sheets, and is not believed" if not agrees.all() else ""))
+        + (f"; in {(~agrees).sum()} it does not agree with the map of the density of the sheets, and is not believed" if not agrees.all() else ""))
     a, b = d["ca"], d["cb"]
     f = (seams > SEAM) & (np.abs(d["angle"][a] - d["angle"][b]) < np.pi)
     return (np.concatenate([i[s], a[f]]).astype(np.int32), np.concatenate([j[s], b[f]]).astype(np.int32),

@@ -193,6 +193,10 @@ def ask(R, V, usable, wraps, n0, zc, along, scan, folder, net=None, log=print, f
             log(f"  heights {zc[i0]:.0f} to {zc[i1 - 1]:.0f}: {len(some)} cubes, {time.time() - t0:.0f} s")
         with np.load(file) as f:
             got.append([f[q] for q in ("at", "c", "u", "w", "wrong")])
+    if net is not None:  # what comes next takes long, and does not need the card
+        import torch
+        net = None
+        torch.cuda.empty_cache()
     *lines, wrong = (np.concatenate(q) for q in zip(*got))
     free = np.count_nonzero(~V[ours] & usable)
     log(f"  the winding surface model has the sheet in {len(np.unique(lines[0])) / max(free + len(wrong), 1):.0%} of the gaps, and {len(wrong) / max(np.count_nonzero(V), 1):.1%} of the lines that are seen somewhere else, {time.time() - t0:.0f} s")

@@ -9,10 +9,13 @@ import numpy as np
 import pytest
 import tifffile
 import torch
+from scipy.ndimage import gaussian_filter1d
+from scipy.optimize import linprog
+from scipy.sparse import bmat, csr_matrix, identity
 from scipy.spatial import cKDTree
 from synthetic import crushed, directions, spiral, stack, to_zarr
 
-from axwraps import Axis, Wraps, cli, export, frame, gaps, grain, passes, patches, sheets, solve, surface, tifxyz, turns, unroll, volume
+from axwraps import Axis, Wraps, cli, export, frame, gaps, grain, levels, passes, patches, sheets, solve, surface, tifxyz, turns, unroll, volume
 from axwraps.axis import _Core, bends, estimate, through
 from axwraps.check import check
 from axwraps.join import join
@@ -20,6 +23,7 @@ from axwraps.other import surfaces
 from axwraps.picture import picture
 from axwraps.region import angle_of, orient, relations
 from axwraps.sheets import build
+from axwraps.solve_cpu import _relations_of
 from axwraps.surface import NETWORK, mark
 from axwraps.volume import ArrayVolume, made_of, open_volume
 
@@ -59,6 +63,52 @@ def test_rounding_costs_nothing():
     hi, w, x = lo + r.integers(0, 3, 4000).astype(np.float32), r.random(4000).astype(np.float32), r.normal(0, 3, 300)
     v = solve.rounded(x, i, j, lo, hi, w, lo)
     assert np.abs(v - x).max() < 1.5 and solve._cost(v, i, j, lo, hi, w, lo) < solve._cost(x, i, j, lo, hi, w, lo)
+
+
+def test_no_count_costs_less():
+    """The whole numbers that come out cost what the best solution there is costs, whole or not: linear programming finds that one, slowly."""
+    r = np.random.default_rng(0)
+    n, m = 150, 900
+    i, j = r.integers(0, n, m).astype(np.int32), r.integers(0, n, m).astype(np.int32)
+    i, j = i[i != j], j[i != j]
+    m = len(i)
+    lo = r.integers(-2, 3, m).astype(np.float32)
+    hi, w = lo + r.integers(0, 3, m).astype(np.float32), (0.1 + r.random(m)).astype(np.float32)
+    x = levels.least_absolute(n, i, j, lo, hi, lo, w)
+    v = levels.whole(x, i, j, lo, hi, lo, w, solve._cost)
+    # least of w e + 0.03 w f with e >= lo - (x[j] - x[i]), e >= (x[j] - x[i]) - hi, f >= +-((x[j] - x[i]) - lo)
+    k = np.arange(m)
+    D = csr_matrix((np.r_[np.ones(m), -np.ones(m)], (np.r_[k, k], np.r_[j, i])), (m, n))
+    I, O = identity(m), csr_matrix((m, m))
+    A = bmat([[-D, -I, O], [D, -I, O], [D, O, -I], [-D, O, -I]]).tocsr()
+    best = linprog(np.r_[np.zeros(n), w, 0.03 * w], A, np.r_[-lo, hi, lo, -lo], bounds=[(None, None)] * n + [(0, None)] * (2 * m)).fun
+    assert v.dtype == np.int64 and best - 1e-3 < solve._cost(v, i, j, lo, hi, w, lo) < 1.002 * best
+
+
+def test_a_long_sheet_takes_a_few_steps():
+    """What is known at one end of a sheet of 100,000 patches has to reach the other: conjugate gradients alone would take 100,000 steps."""
+    n = 100_000
+    i, j = np.arange(n - 1, dtype=np.int32), np.arange(1, n, dtype=np.int32)
+    start, rel, other = _relations_of(n, i, j)
+    net, val, own = levels.Levels(start, other), np.ones(len(rel), np.float32), np.full(n, 1e-6)
+    net.choose(val, own)
+    net.fill(val, own)
+    truth, b, x = np.cumsum(np.random.default_rng(0).normal(0, 0.1, n)), np.zeros(n), np.zeros(n)
+    levels._left(*net.A[0], -truth, b.copy(), b)  # b = A truth
+    assert net.solve(b, x, 1e-5) < 40 and np.abs(x - truth).max() < 0.05
+
+
+def test_both_ways_to_count_find_every_wrap(solved):
+    """With the marks of ``surface`` the count is solved to the end; with a published prediction it is that of version 1.2."""
+    sense, vol, axis, truth, _ = solved
+    d, depth = relations(ArrayVolume(vol), *((0, n) for n in vol.shape), processes=1, cache=None, log=quiet)
+    d["bend"] = bends(d)
+    d = orient(d, axis, depth, quiet)
+    for network, way in (("", "polished"), (NETWORK, "groups")):
+        said = []
+        wrap, _, main, found = solve.number(d, None, said.append, network=network)
+        assert found == sense and main.mean() > 0.95 and right(SimpleNamespace(wrap=wrap, centre=d["centre"]), truth, main) > 0.97
+        assert [q for q in ("polished", "groups") if any(q in line for line in said)] == [way]
 
 
 def test_every_wrap_gets_its_number(solved):
@@ -711,6 +761,45 @@ def test_surface_marks_what_the_network_says(tmp_path):
     assert w.path == f and right(w, truth, w.main) > 0.97
 
 
+def _papyrus(folder, faces, sheets=18, thick=16, n=500):
+    """Sheets that lie on each other, all made of fibres along the wrap over upright ones, and surfaces on them: ``faces`` says how many sheets up each of them runs."""
+    rng = np.random.default_rng(0)
+    smooth = lambda: np.clip(120 + 30 * (lambda x: x / x.std())(gaussian_filter1d(rng.normal(size=n), 2)), 1, 255)
+    vol = np.zeros((n, 30 + sheets * thick, n), np.uint8)
+    for a in range(10, 10 + sheets * thick, thick):
+        m = a + thick // 2
+        vol[:, a:m], vol[:, m:a + thick] = smooth()[:, None, None], smooth()[None, None]
+    z, x = np.meshgrid(np.arange(5, n - 5, 5.0), np.arange(5, n - 5, 5.0), indexing="ij")
+    for w, k in enumerate(faces):
+        g, turn = np.stack([x, np.full_like(x, 14 + k * thick), z], -1), w + 0.9 * x / n
+        if w == 6:  # one that another program has written the other way round
+            g, turn = g.swapaxes(0, 1), turn.T
+        tifxyz.write(folder / "sheets" / f"w{w:03d}", g, 5, wrap=w)
+        tifxyz.put(folder / "sheets" / f"w{w:03d}" / "turn.tif", turn)
+    to_zarr(folder / "scan" / "0", vol, 100)
+    return ["fibres", str(folder / "sheets"), "-o", str(folder / "map.png"), "--scan", str(folder / "scan" / "0")]
+
+
+def test_the_fibres_tell_where_a_sheet_was_passed_over(tmp_path):
+    cli.main(_papyrus(tmp_path, sorted([k for k in range(18) if k != 3] + [10.5])))  # wrap 2 comes to 3 past a sheet, 9 and 10 share one
+    says = [tifffile.imread(tmp_path / "sheets" / f"w{w:03d}" / "between.tif") for w in range(17)]
+    assert all(s.shape == (98, 98) and np.isfinite(s).mean() > 0.5 for s in says)
+    share = np.array([[np.mean(s[np.isfinite(s)] == v) for v in (0.5, 1, 2)] for s in says])
+    assert share[2, 2] > 0.9 and (share[[9, 10], 0] > 0.9).all()
+    assert (np.delete(share[:, 1], [2, 9, 10]) > 0.95).all()
+    assert cv2.imread(str(tmp_path / "map.png")) is not None
+    places = json.loads((tmp_path / "map.json").read_text())["collections"]
+    assert [len(c["points"]) for c in places.values()] == [1, 2]
+    p = places["1"]["points"]["1"]["p"]
+    assert abs(p[1] - (14 + 2 * 16)) < 3 and 100 < p[0] < 400 and 100 < p[2] < 400
+
+
+def test_surfaces_that_float_between_the_sheets_are_not_judged(tmp_path):
+    with pytest.raises(SystemExit, match="nothing is said about these surfaces"):  # four sheets for every three surfaces, shared out evenly: no step has two
+        cli.main(_papyrus(tmp_path, np.arange(0, 17, 4 / 3)))
+    assert not (tmp_path / "map.png").exists()
+
+
 def test_a_contact_between_two_sheets_is_doubted():
     y, x, s = (q.ravel() for q in np.meshgrid(range(6), range(6), range(2), indexing="ij"))  # two flat sheets, six voxels from one another
     at = {k: i for i, k in enumerate(zip(y, x, s))}
@@ -843,11 +932,13 @@ def test_where_the_sheets_have_room_the_scan_is_not_enlarged(tmp_path):
     for q in (said, both):
         again = Wraps.solved(d, axis, None, ArrayVolume(vol), log=quiet, more=turns.relations(d, q, log=quiet))
         assert right(plain, truth, plain.main) < 0.9 < 0.97 < right(again, truth, again.main)
-    # where the scroll has a map of the density of its sheets, the network has to count as many turns as the map; with the scan enlarged it is not asked to
+    # where the scroll has a map of the density of its sheets, the network has to count as many turns as the map; and with the scan enlarged, not more
     dense, contacts = np.float32(turns.SHEET * np.abs(t[d["nb"]] - t[d["na"]])), (solve.seams(d) > turns.SEAM).sum()
     n, m = (len(turns.relations(d, q, log=quiet)[0]) for q in (said, near))
     assert len(turns.relations({**d, "turns": dense}, said, log=quiet)[0]) == n and len(turns.relations({**d, "turns": 1.5 * dense}, said, log=quiet)[0]) <= contacts < n / 2
-    assert len(turns.relations({**d, "turns": 1.5 * dense}, near, log=quiet)[0]) == m and len(turns.relations({**d, "turns": 0 * dense - 1}, said, log=quiet)[0]) == n
+    assert len(turns.relations({**d, "turns": 1.5 * dense}, near, log=quiet)[0]) == m and len(turns.relations({**d, "turns": 0.7 * dense}, near, log=quiet)[0]) <= contacts < m
+    assert len(turns.relations({**d, "turns": 0.7 * dense}, near, most=np.inf, log=quiet)[0]) == m  # (only with the marks of ``surface``)
+    assert all(len(turns.relations({**d, "turns": q}, said, log=quiet)[0]) == n for q in (0.7 * dense, 0 * dense - 1))
 
 
 def test_a_network_that_counts_gives_back_a_lost_turn(tmp_path):

@@ -323,19 +323,41 @@ The strips that Forrest McDonald has published of all these scrolls came out in 
 `bench/pairs.py --apart`. With a graphics card `unroll` does not start from the published prediction: it marks the sheets again (`surface`), and asks the second network on those. The network that marks them learnt from ATLAS-15k, so it is not judged by those patches here. The patches of ATLAS-30K are others, no name is in both, but some lie side by side with them.
 So only the pairs count here whose two patches are more than 64 voxels, half a millimetre, away from every point of ATLAS-15k. The same slices as above; percent of the pairs with the right difference, where all have a number:
 
-| scroll | pairs | continuous sheets | 1.2.0 with `surface` and `--turns` | with `--turns` | 1.2.0 | 1.1.0 | sheetwalk | TurnLinks |
-|---|---|---|---|---|---|---|---|---|
-| PHerc. 211 | 313 | 81 | 99.1 | 93.9 | 91.6 | 82.2 | 88.7 | 90.3 |
-| PHerc. 800 | 498 | 101 | 88.7 | 75.2 | 64.5 | 65.0 | 70.4 | 77.6 |
-| PHerc. 1447 | 229 | 58 | 97.9 | 99.4 | 91.0 | 80.8 | 94.8 | 97.0 |
-| **all** | 1,040 | 240 | **94.6** | **87.7** | **80.5** | **74.9** | **82.8** | **86.8** |
-| 0 to 5 mm | 368 | 170 | 99.1 | 94.4 | 90.0 | 82.0 | 87.6 | 94.6 |
-| 5 to 10 mm | 317 | 122 | 96.7 | 90.6 | 86.7 | 78.9 | 87.3 | 91.0 |
-| 10 to 20 mm | 166 | 78 | 87.2 | 83.6 | 69.5 | 60.5 | 77.4 | 83.2 |
-| more than 20 mm | 189 | 36 | 81.0 | 57.5 | 39.5 | 55.3 | 58.4 | 48.3 |
+| scroll | pairs | continuous sheets | 1.3.0 with `surface` and `--turns` | 1.2.0 with `surface` and `--turns` | with `--turns` | 1.2.0 | 1.1.0 | sheetwalk | TurnLinks |
+|---|---|---|---|---|---|---|---|---|---|
+| PHerc. 211 | 313 | 81 | 99.1 | 99.1 | 93.9 | 91.6 | 82.2 | 88.7 | 90.3 |
+| PHerc. 800 | 498 | 101 | 91.1 | 88.7 | 75.2 | 64.5 | 65.0 | 70.4 | 77.6 |
+| PHerc. 1447 | 229 | 58 | 100.0 | 97.9 | 99.4 | 91.0 | 80.8 | 94.8 | 97.0 |
+| **all** | 1,040 | 240 | **96.1** | **94.6** | **87.7** | **80.5** | **74.9** | **82.8** | **86.8** |
+| 0 to 5 mm | 368 | 170 | 99.4 | 99.1 | 94.4 | 90.0 | 82.0 | 87.6 | 94.6 |
+| 5 to 10 mm | 317 | 122 | 97.5 | 96.7 | 90.6 | 86.7 | 78.9 | 87.3 | 91.0 |
+| 10 to 20 mm | 166 | 78 | 91.6 | 87.2 | 83.6 | 69.5 | 60.5 | 77.4 | 83.2 |
+| more than 20 mm | 189 | 36 | 84.7 | 81.0 | 57.5 | 39.5 | 55.3 | 58.4 | 48.3 |
 
-Together that is 94.6% (92.5-96.5), +6.9 (+3.7 to +10.2) points against the count from the published prediction, +11.8 (+8.5 to +15.3) against sheetwalk and +7.8 (+4.4 to +11.4) against TurnLinks. And 100% of the pairs have a number at both ends, 97% from the published prediction, 94% in sheetwalk. (The network has seen other places of these scrolls, and where `--turns` asks from the published prediction was chosen on PHerc. 800; on a count
+Together that is 96.1% (94.2-97.8), +8.4 (+5.3 to +11.5) points against the count from the published prediction (1.2.0), +13.3 (+10.2 to +16.5) against sheetwalk and +9.2 (+6.1 to +12.6) against TurnLinks. And 100% of the pairs have a number at both ends, 97% from the published prediction, 94% in sheetwalk. (The network has seen other places of these scrolls, and where `--turns` asks from the published prediction was chosen on PHerc. 800; on a count
 that starts from `surface` nothing was chosen there.)
+
+### The same relations, solved to the end
+
+What the patches say about each other is the same in 1.3.0 as in 1.2.1. It is solved to the end now ([method](method.md), step 6), and where the second network is asked with the scan enlarged it is not believed in a cube in which it counts more than 1.3 times the turns of the map of the density of the sheets (step 4). What each of the two does, alone and together, in percent; everything starts from `surface` and asks the second network:
+
+| | 1.2.1 | solved to the end | and with the limit: 1.3.0 |
+|---|---|---|---|
+| PHerc. 800, slices 11520-12544: 4,322 pairs of ATLAS-30K ᵃ | 92.2 | 93.8 | 94.9 |
+| PHerc. 211, slices 8960-9984: 325 pairs ᵃ | 99.2 | 99.2 | 99.2 |
+| PHerc. 1447, slices 11520-12544: 285 pairs ᵃ | 98.2 | 100.0 | 100.0 |
+| PHerc. 332: points on the 51 lines | 91.4 | 91.2 | 91.5 |
+| ... anchors on its 172 fibres | 77.5 | 78.6 | 77.5 |
+| PHerc. Paris 4, slices 13328-14448: 792 pairs that people counted | 100.0 | 100.0 | 100.0 |
+| PHerc. Paris 4, slices 15104-16128: 5,496 pairs ᵇ | 93.4 | 93.4 | 93.4 |
+
+ᵃ All the pairs in those slices, also those beside what the network of `surface` has learnt from. So these are no blind figures for that network, but its lines are the same in all three columns. ᵇ With the second look of `surface`, as `unroll` does it. Without `--turns` it is 94.2: in this part of the scroll the second network does no good.
+
+**With a published prediction nothing changes: there 1.3.0 counts as 1.2 does.** We tried the new solver there, on a thousand slices of six scrolls. Of the pairs of ATLAS-30K in PHerc. 800 it puts 69.9% right, and the old one 73.9%: 2.0 to 6.1 points less, and that is not chance. In PHerc. 211 they go from 92.6 to 94.3%, in 1218 and 1447 they stay where they were, and in 826 and 1545 there are too few to tell. With the patches of ATLAS-15k no scroll wins or loses more than a point. So the count that breaks the least is the better one where the sheets are marked, and not where whole sheets are missing: around such a place all the relations are wrong in the same way.
+
+**How the limit was chosen.** In the cubes of PHerc. 332 in which the network counts about as many turns as the map has (0.85 to 1.05 times), it is within a tenth of the finished count in 86 of 100; where it counts 1.3 to 1.6 times as many, in 57 of 100, and beyond that in 27, nearly always with too many. Two limits were tried. At 1.15 PHerc. 800 gets to 95.3, but PHerc. 332 loses one of its turns (the anchors fall to 61.5), so it is 1.3. It was chosen on these two scrolls, and the other rows were asked afterwards. With it 13% of the cubes of PHerc. 800 are not believed, 16% in 332, 4% in 211, 17% in 1447 and 18% in Paris 4.
+
+**To the end?** On problems small enough for linear programming, made at random, with up to half of the relations wrong, what the count breaks is within a ten-thousandth of the least there can be (`tests/test_wraps.py`). In PHerc. 800 the numbers of 1.2.1 break 3% more than the new ones, by the same relations.
 
 ### How many of the sheets are marked
 
@@ -438,6 +460,20 @@ Where do the sheets that are not there come from? At the few places of that part
 How far to trust the layers. They lie where the sheets are: 91% of them in PHerc. 211 are less than an eighth of the way to the next sheet from one of ours, 87% in 1447, 85% in 800, 76% in Paris 4 and 64% in 332; by chance it would be 25%. With `--least` 0.010 and 0.025 instead of 0.015 there are 1.08 and 0.88 for every sheet of ours in PHerc. 332. But all programs move together (1.27 and 1.05 for the unwrap that loses five turns), so they should be compared on one scroll, with one setting, and near the axis and far from it one at a time. The stack is laid flat by our sheets, for everybody, because by smoother ones the layers of thin sheets run into each other.
 
 All of this was done on a graphics card of 16 GB. With their memory held to 7 GB, and to 5.3, both networks say the same: `surface` with the second look takes 4.7 GB at the most, and `--turns` 5.4, or 4.3 where there is no room to compile it. Cards from before 2020 do not have bfloat16, which both compute in; there they compute in float16. We had no such card to try it on, but on this one the answers in float16 are nearer to those in full precision than the ones in bfloat16 (on six cubes, at most 0.003 of probability away against 0.019, and 0.01 of a turn against 0.13), and as fast.
+
+### What the fibres say, everywhere
+
+`axwraps fibres`. What lies between every surface and the next one is laid flat in squares of 240 voxels, and at 17 depths, from the one surface to the other, the scan is asked how strongly the fibres run along the wrap there and how strongly upright, in tiles of 60 voxels (half a millimetre). What one sheet looks like on that way is learnt from the surfaces themselves, because most of them are right; for two sheets two steps are taken as one, and for half of one, half a step. What tells them apart is a logistic regression on the shape of that curve, over the tile and those around it (3 mm), and every wrap is judged by what the others have taught. *Surely* means at least twenty times as likely as the other answers.
+
+| our sheets (1.2.1; PHerc. 211: 1.2.0) | surfaces | two against one, told right | half against one | surely called two, of two steps taken as one | surely called half, of half steps | at the same height in their sheet | surely one | surely two | surely half | it cannot tell |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PHerc. 800, slices 11520-12544 | 241 | 99.7% | 96.5% | 87% | 47% | 74% | 77.5% | 0.2% | 2.3% | 20.0% |
+| PHerc. 211, slices 8960-9984 | 107 | 99.9% | 98.4% | 91% | 66% | 81% | 87.0% | 0.2% | 2.0% | 10.8% |
+| PHerc. 332, slices 1800-4500 | 123 | 98.8% | 92.8% | 81% | 23% | 68% | 61.6% | 0.5% | 1.9% | 36.0% |
+
+*Told right* is how often, of a step and two steps taken as one, the program says of the right one that it is more like two; by chance that would be 50%. *At the same height*: a surface should follow the written face of its sheet. Then the fibres are at the same point of their turn from lying to upright at all its places; counted are the places less than an eighth of a sheet from the usual one, by chance a quarter. Below 97% and 60% the program says nothing about the surfaces, because then it is they that cannot be read and not the papyrus. That happens with our own in the outer half of PHerc. Paris 4, and in PHerc. 139 when they come from `--quick`, which puts them on the published prediction; with all of PHerc. 332 at once, by a hair (96.9%), where the slices in the table are good enough; and with those of other programs that we tried.
+
+It was made on PHerc. 800 and 211, so those rows are not blind. Nobody has marked where a sheet was passed over, so there is no other proof of it than this one, and a person who looks at the places: that is why they are written as points for VC3D. It tells nothing about a count that is one off over many wraps together, where every step still is one sheet.
 
 ### Where it does not help
 

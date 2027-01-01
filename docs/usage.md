@@ -11,6 +11,7 @@
 | `picture` | *new:* the scroll unrolled, as above: its sheets side by side, read from the scan, with the number of every turn |
 | `export` | inputs for the [spiral fit](https://github.com/ScrollPrize/villa/tree/main/spiral-fitting): a `winding_inference` store, relative windings, the umbilicus and the winding direction |
 | `check` | the places where a traced surface (by hand, automatic, anybody's) moves to another sheet, and whether it is the surface or the numbering that is wrong |
+| `fibres` | *new:* the places where a sheet was passed over, and those where two surfaces run on one sheet. The fibres of the papyrus tell, nobody has to mark anything (faster with a graphics card) |
 | `join` | one count out of several: what other programs say about the same scroll goes into the same global problem |
 | `draw` | slices like these |
 
@@ -53,6 +54,7 @@ axwraps sheets wraps.npz sheets/ --wraps -21 -20 -19 -18          # one surface 
 axwraps sheets wraps.npz sheets/ --turns gaps/                    # all of them, and the winding model is asked in the gaps too (graphics card)
 axwraps picture sheets/ unrolled.jpg                              # all of them side by side
 axwraps check wraps.npz path/to/surfaces -o maps/                 # any tifxyz folder, or a folder full of them
+axwraps fibres sheets/ -o fibres.png                              # is there one sheet from every surface to the next? A map, and the places as points for VC3D
 axwraps export wraps.npz spiral-inputs/                           # inputs of the spiral fit
 axwraps join wraps.npz path/to/sheetwalk/PHerc1218 -o joined.npz  # together with another count of the same scroll, on the same scan
 axwraps draw wraps.npz 5120 slice.png --side-by-side --level 2 --scale 0.25 --scan https://vesuvius-challenge-open-data.s3.amazonaws.com/PHerc0139/volumes/20250728140407-9.362um-1.2m-113keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr
@@ -88,6 +90,7 @@ five to six hours. scrollturns gives two hours for that scroll, and sheetwalk tw
   prediction. In Python, `Wraps.load(file).at(points)` gives the wrap number at any points and `.slice(z, y0, y1, x0, x1)` a labelled slice.
 * **Surface prediction** (`surface`, zarr v2): 255 on a sheet, 0 elsewhere, on the grid of the scan; `.zattrs` says which scan and which network.
 * **Maps** (`check -o`): per surface, `<name>.wrap.tif`, on the grid of the surface: 0 on its main wrap, ±n on another one, -9999 where no line is near; and the same as a picture.
+* **What the fibres say** (`fibres`): a map of the whole scroll (`-o`); next to it, as `.json`, the places as points for VC3D (*two sheets*, *half a sheet*), the largest first; and in the folder of every surface `between.tif`, on its grid: how many sheets there are from there to the surface of the next wrap, 1, 2 or 0.5, and nan where that cannot be said. The surfaces of other programs need `turn.tif`, or the number of their wrap as `wrap` or `winding` in `meta.json`, and `--scan`; `PATH*0.25` when they are in voxels of the whole scan. The surfaces have to lie closely on the papyrus, as `unroll` makes them with a graphics card. Those of `--quick` do not: then it says so and writes no map.
 * **Sheets**: tifxyz (`x.tif`, `y.tif`, `z.tif`, `meta.json`) with a point every 5 voxels (`--step`), written face towards the axis, and `turn.tif` with the winding coordinate of every point: the wrap plus the part of the turn that has been made, so that it goes on
   evenly from one wrap to the next. The surfaces of other programs carry the same file, and `bench/held.py` measures them all alike. The coordinates are voxels of the surface prediction. For the scans at 2.4 µm that one is made on their level 2: `--mesh-scale 4` writes the
   sheets on the full scan (the middle of voxel *i* is 4 *i* + 1.5 there; `meta.json` has both numbers, `mesh_scale` and `mesh_offset`). `along.tif` is the same as `turn.tif` with the angle that the program itself uses: it goes on evenly where a sheet turns back at a corner, and `picture` lays the pieces out by it.
