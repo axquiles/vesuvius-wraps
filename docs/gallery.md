@@ -25,11 +25,21 @@ axwraps unroll PHerc0814 pherc814/ --z 9088 9600
 
 ![512 slices of PHerc. 814, unrolled](pherc0814.jpg)
 
-## Five scrolls, with everything
+## PHerc. 1451, half of its outside gone
+
+```sh
+axwraps unroll PHerc1451 pherc1451/ --z 7296 7808
+```
+
+4.9 mm of the height of the scroll, with version 1.3.0: 248 cm² over 97 turns, 178 of them seen. Of the outer turns only one side is left, so the first rows have one stretch of papyrus in every turn and nothing in between. Farther in the pieces grow, turn by turn, and from about turn -10 on little is missing.
+
+![512 slices of PHerc. 1451, unrolled](pherc1451.jpg)
+
+## Six scrolls, with everything
 
 This is how the program is meant to be used: with a graphics card (here an RTX 5070 Ti), which its two networks need. Of each scroll the 6 cm that are most complete, all at one scale.
 
-![Six centimetres of five scrolls, unrolled with everything](gallery.jpg)
+![Six centimetres of six scrolls, unrolled with everything](gallery.jpg)
 
 | | slices | time | memory |
 |---|---|---|---|
@@ -38,10 +48,11 @@ This is how the program is meant to be used: with a graphics card (here an RTX 5
 | PHerc. 1667, by the address of its scan: see [installing and running](usage.md#quick-start) | `--z 5040 5264` | 25 minutes | 4.0 GB |
 | PHerc. MANB | `--z 8832 9344` | 1 hour 24 minutes | 6.3 GB |
 | PHerc. 814 | `--z 9088 9600` | 1 hour 19 minutes | 5.2 GB |
+| PHerc. 1451 | `--z 7296 7808` | 1¼ hours | |
 
-The computer was doing other things as well, and the time of PHerc. 800 is the sum of its steps.
+The computer was doing other things as well, and the times of PHerc. 800 and 1451 are the sum of their steps.
 
-## Five more, in a few minutes each
+## Five, in a few minutes each
 
 `--quick` needs no graphics card. It starts from the published prediction and asks neither of the networks, so the sheets jump more often. Use it to see in ten minutes that the program runs on your computer, or for a first look at a scroll. To read one, leave `--quick` out and give it 1,024 slices or more ([Limits](../README.md#limits)).
 
