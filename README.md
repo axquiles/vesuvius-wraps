@@ -6,7 +6,7 @@
 axwraps unroll PHerc0332 folder/
 ```
 
-*This is version 1.3.0, and work goes on. My entry for the monthly prize of December was sent in with version 1.2.0. Since then the sheets end where the papyrus is broken off (1.2.1), the count is better, and the fibres show where to look for what is still wrong (1.3.0). One argument of that entry did not hold, and [is corrected here](docs/results.md#correction). [Everything that changed](docs/changes.md).*
+***Updated to version 1.3.0 on December 31, 2026** (20:37, Pacific time), and work goes on. My entry for the monthly prize of December was sent in the day before, with version 1.2.0. Since then the sheets end where the papyrus is broken off (1.2.1), the count is better, and the fibres show where to look for what is still wrong (1.3.0). One argument of that entry did not hold, and [is corrected here](docs/results.md#correction). [Everything that changed](docs/changes.md).*
 
 **Against the other programs,** at places that people traced, counted or followed by hand. As of 31 December 2026 ([every table](docs/results.md); [where each number comes from, and its margin](docs/measurements.md)):
 

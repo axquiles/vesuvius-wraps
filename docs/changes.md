@@ -2,6 +2,8 @@
 
 ## 1.3.0
 
+*December 31, 2026, 20:37 (Pacific time)*
+
 **Where was a sheet passed over? (`fibres`)** A count can be wrong without anything in its numbers showing it. The papyrus shows it: a sheet is one layer of fibres that run along the wrap and one of upright ones, so between two surfaces that follow each other they have to lie, stand up and lie again, once. Twice, and a sheet was passed over; half of it, and both surfaces run on one sheet. `axwraps fibres sheets/ -o fibres.png` asks that everywhere, and writes a map, the places as points for VC3D, and next to every surface how many sheets there are to the next one. Nobody has to mark anything: what one sheet looks like it learns from the surfaces themselves, most of which are right. It corrects nothing, it shows where to look; and it says how much of what is wrong it would see.
 
 ![What the fibres do between one surface and the next: one sheet, two, and half of one; and a map of a thousand slices of PHerc. 800](fibres.jpg)
@@ -40,6 +42,8 @@ To count an old run again, delete `wraps.npz`, `gaps/`, `sheets/` and `unrolled.
 
 ## 1.2.1
 
+*December 31, 2026, 11:00*
+
 **A sheet ends where the papyrus is broken.** Crushed scrolls have lost their corners in many places. The sheets come to the break, end there, and go on behind it, and `sheets` used to fill that in like any other gap: straight across, through all the sheets that lie in between. In the picture it looked like the grain of wood, at the same place of every turn. No papyrus goes through its neighbours. So now every place of a sheet is held against the lines around it, whatever their number: where more than 30% of those that it touches run across it and not along it, or where there is none within a quarter of a millimetre, the sheet ends, and it goes on where it is back on its own line.
 
 **Both sides of a broken corner.** Behind the break the same papyrus was often lost. Nothing says how far it is from one end of a sheet to the other, so the two sides, which lie back to back there, got the same angles along the turn, and a table that has room for one place at each angle mixed them. Now such corners are found, by the faces that look the other way round, and the angle goes on across them by as much as the two ends are apart; each is tried, and kept only if with it more of the papyrus falls into its place. In the picture the gap is as wide as the same corner in the nearest sheet that still has it, the pieces on both sides stay at the same height, and where the scan shows only air nothing is painted.
@@ -63,6 +67,8 @@ In PHerc. 800, where most had to be cut, the cut also costs a point of the papyr
 The numbers are those of 1.2.0: `surface`, `number` and `join` have not changed, so those turns are still there; they are the next thing to put right. To get the new sheets from an old run, delete `sheets/`, `gaps/` and `unrolled.jpg` in its folder and give the same command again.
 
 ## 1.2.0
+
+*December 30, 2026*
 
 **All of it with one command (`unroll`).** `axwraps unroll PHerc0332 folder/` goes from the scan to the whole scroll unrolled. It runs `surface`, `number --turns`, `sheets --turns` and `picture`, prints each of them first as anybody would type it, and goes on where it was stopped.
 A graphics card with 8 GB is enough, on Linux or on Windows. Without one, or with `--quick`, it starts from the published prediction and leaves the networks out.
@@ -175,12 +181,18 @@ difference. In PHerc. 841, 846A and 1203 the finer scan shows 3.6 cm of the scro
 
 ## 1.1.1
 
+*December 29, 2026*
+
 The name: `vesuvius-wraps` is now `axwraps`. The old address and the old command still work. Nothing else changed.
 
 ## 1.1.0
 
+*December 26, 2026*
+
 `join`: one count out of several.
 
 ## 1.0.0
+
+*December 25, 2026*
 
 `number`, `sheets`, `export`, `check` and `draw`.
