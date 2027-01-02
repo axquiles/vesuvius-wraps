@@ -1,5 +1,40 @@
 # What changed
 
+## 1.4.0
+
+*January 2, 2027, 09:08 (Pacific time)*
+
+**Where the scroll was glued (`number --joints`, `unroll --joints`).** A roll is made of sheets some 17 cm long ([a public list of their joints](https://huggingface.co/datasets/andreashad/kollema-windings), by AndreasHad), and where one ends the next lies over it for a centimetre. Far from the core that is a small part of a turn, and everything around it says that both layers are one. In the core it can be half a turn; and in PHerc. 332 the sheet that begins there has come apart into its two layers over the other half. So there is one line too many all the way round, from top to bottom, and no relation between the lines is broken by counting it. AxWraps did so until now, and so do scrollturns, sheetwalk and the first of Forrest's two unwraps.
+
+The fibres tell. On the way from the written face of one turn to that of the next they have to stand upright somewhere: that is the back of the sheet. In a joint they do not, as if every sheet had been made with a face one centimetre longer than its back and stuck to the next one by that rim. (Both ideas are Axel's: to ask the fibres, and the rim.) So behind every line of the core, where a turn is shorter than 45 mm, the scan is asked at 25 depths which way the fibres run. One place says little; but a joint is straight, and as high as the scroll. So what is seen is averaged over tall and narrow pieces of the unrolled scroll, and compared with what the same sheet shows to both sides. Where less than half of the usual back is seen, or of the usual face, nothing is said any more about those two lines being a turn apart, and everything is solved again. In a region less than 25 mm high nothing is changed: there a gap between two fibres looks like a joint. Nor where so many backs are missing that it must be the fibres that cannot be seen, as in the core of Scroll 1, where the rule [would have done harm](measurements.md#where-the-scroll-was-glued).
+
+It has to be asked for: in PHerc. 332 it puts the core right; in the cores of three other scrolls where it was tried it stops itself twice, and once, in PHerc. 1451, it changes little, for the better in most of what was measured and for the worse in one thing ([all of it](measurements.md#where-the-scroll-was-glued)). So ask for it, and compare: what was made without it stays where it is.
+
+![The core of PHerc. 332, unrolled: before, what the fibres show, and after](joints.jpg)
+
+| PHerc. 332, points on the 172 fibres that people followed | on a wrong turn: all | turns 0-12 | 12-30 | 30-54 | 54-70 | fibres with more than half of their points wrong |
+|---|---|---|---|---|---|---|
+| before (1.3.0) | 12.0% | 92.6% | 3.8% | 2.4% | 22.7% | 31 of 172 |
+| now | 5.4% | 4.2% | 1.5% | 1.9% | 22.4% | **13** |
+
+The program was not told about any of these fibres. On the 51 lines that the team drew across the scroll 91.5% of the points had the right number before, and 91.6% have it now ([all of it](measurements.md#where-the-scroll-was-glued)). Its sheets, made again from that count, lie as close to the papyrus as before (83.9% of the points of the fibres are within 4 voxels of the sheet of their turn, 83.7% before), and fewer of those points are on the sheet of another turn (8.5%, 13.6% before). One thing is a little worse: of the patches that the team holds out 80.2% of the area lies on one winding, and 81.0% did before.
+
+**What people know (`number --known`, `unroll --known`).** Somebody has followed a few fibres around the scroll, or counted the sheets along a line. The program now takes those numbers, as many or as few as there are, and solves everything again together with them: point collections of VC3D, the anchors of the team's spiral datasets, or a text file with one mark to a line ([how to write it](usage.md#what-people-know)).
+
+A few marks that only speak for the places where they were made do not help much: each place is corrected, like a dent, and the rest of the scroll stays as it was. So a mark speaks for all of its turn as well, up and down the scroll, as far as the next mark on it; softly, so that the lines decide where its word ends. Measured without `--joints`, and on the fibres that the program was *not* told about:
+
+| PHerc. 332, fibres that people followed | on a wrong wrap for more than half of their length: before | after | share of every fibre on a wrong wrap: before | after |
+|---|---|---|---|---|
+| four fifths of the 172 are given and the others asked, five times | 31 of 172 | 5 | 20.5% | 6.4% |
+| nine are given, the other 163 asked | 29 of 163 | 6 | 20.4% | 7.2% |
+| all are given, and asked again | 31 of 172 | 1 | 20.5% | 1.1% |
+
+What the nine fibres leave is at the edge of the scroll, in loose pieces that only a mark on them can place. Between two marks nobody knows where a turn too many lies, and it is taken out where that breaks the least. At the end the program says which lines of marks are still on another turn than they should be, because the mistake can be theirs. TurnLinks [had shown before](https://github.com/marttibot/turnlinks-data) that a handful of fibres is enough, on our sheets of this scroll.
+
+**On Windows, two mistakes less.** A run could stop with "permission denied" when one of its processes read a block that another one was just writing. And a result with a name that Windows keeps for itself, like `con.npz`, was lost without a word; now that is said before the work begins.
+
+**The rest is as it was:** without `--joints` and `--known` every number, sheet and picture is that of 1.3.0.
+
 ## 1.3.0
 
 *December 31, 2026, 20:37 (Pacific time)*

@@ -48,6 +48,47 @@ def spiral(sense=1, shape=(256, 640, 640), pitch=13.0, r0=70.0, holes=60, glued=
     return vol, ax, truth
 
 
+def glued(sense=1, shape=(128, 448, 448), pitch=13.0, r0=70.0, at=5, seed=0):
+    """A scroll that was glued near its core, and its scan. Every sheet has a face, whose fibres run along the wrap, and a back, where they stand up. In wrap ``at`` one sheet ends and the next begins: over
+    half a turn the two lie on each other, and the end of the first is all face; over the other half the new one has come apart into its face and its back. So there is one line more, all the way round.
+    Returns (uint8 surface prediction, uint8 scan, axis, looks, truth): ``looks(points)`` is the wrap as the lines go on, ``truth(points)`` the real one."""
+    rng = np.random.default_rng(seed)
+    nz, ny, nx = shape
+    ax = Axis([(0, nx / 2, ny / 2), (nz, nx / 2, ny / 2)])
+    yy, xx = np.meshgrid(np.arange(ny, dtype=np.float64), np.arange(nx, dtype=np.float64), indexing="ij")
+
+    def places(y, x):  # how far out, in wraps, evenly; the part of the turn, from -0.5 to 0.5; the distance to the axis
+        dx, dy = x - nx / 2, y - ny / 2
+        r, a = np.hypot(dx, dy), np.arctan2(dx, -dy)
+        return (r / (1 + 0.04 * np.cos(2 * a) + 0.02 * np.sin(3 * a)) - r0) / pitch, sense * a / (2 * np.pi), r
+    e, t, r = places(yy, xx)
+    wrap, inside = np.round(e - t), (e - t > -0.4) & (r < min(ny, nx) / 2 - 10)
+    line = (np.abs(e - t - wrap) * pitch < 1.6) & inside
+    here, seam = t * 2 * np.pi * r, ((t % 1) - 0.5) * 2 * np.pi * r  # voxels along the wrap, from where the first sheet ends and from where the second begins
+    line &= ~((wrap == at) & (np.abs(here) < 9)) & ~((np.abs(e - at - 0.5) < 0.3) & (np.abs(seam) < 9))                          # no line goes from the one to the other;
+    line &= ~((wrap == at + 1) & (here > 0) & (here < 24)) & ~((np.abs(e - at - 1.5) < 0.3) & (seam < 0) & (seam > -24))         # that of the back begins and ends by itself,
+    line |= (np.abs(here) < 30) & (np.abs(e - t - at - 1 + (here + 30) / 60) * pitch < 1.6)                                      # and that of the face goes on, in from where it was,
+    line |= (np.abs(seam) < 30) & (np.abs(e - at - 0.5 - seam / (2 * np.pi * np.maximum(r, 1)) - (seam + 30) / 60) * pitch < 1.6)               # and out again
+    own = np.floor(e - t + 0.1)
+    deep = (e - t - own) * pitch  # voxels behind the face
+    face, back = (deep < 5) & inside, (deep >= 5) & (deep < 10) & inside & ~(own == at)
+    alone = (own == at + 1) & (t > 0)  # the back that came away
+    face, back = face & ~alone, (back & ~alone) | (alone & (deep < 5) & inside)
+    smooth = lambda n: (lambda q: q / q.std())(np.convolve(rng.normal(size=n + 20), np.exp(-np.arange(-10, 11) ** 2 / 8), "same")[10:-10])
+    upright = 125 + 30 * smooth(20000)[((t + 0.5) * 2 * np.pi * (r0 + own * pitch) + 997 * own).astype(int) % 20000]  # the same all the way through the back
+    lying = 125 + 30 * np.stack([smooth(nz) for _ in range(40)])
+    scan = np.where(back, upright, 20)[None] + rng.normal(0, 3, shape)
+    k = own.astype(int) % 40
+    for z in range(nz):
+        scan[z][face] = lying[k[face], z] + rng.normal(0, 3, face.sum())
+    return np.repeat(line[None], nz, 0).astype(np.uint8), np.clip(scan, 1, 255).astype(np.uint8), ax, lambda p: _wrap(places, p), lambda p: (lambda n: n - (n > at))(_wrap(places, p))
+
+
+def _wrap(places, p):
+    e, t, _ = places(np.asarray(p, float)[:, 1], np.asarray(p, float)[:, 2])
+    return np.round(e - t).astype(int)
+
+
 def to_zarr(folder, v, chunk=32):
     """Write an array the way the published volumes are: chunks of ``chunk`` voxels, without compression."""
     folder.mkdir(parents=True)

@@ -29,26 +29,30 @@ its winding. The rule is the one of scrollturns ("The count over the whole roll"
 
 | | points with a number | off, of those | off, of all points | off, from winding 12 outwards | off, each point with the ten around it | whole turns off, as a rule, in windings 12-39 | 40-47 | 48-55 | 56-63 |
 |---|---|---|---|---|---|---|---|---|---|
-| `number --turns`, with `surface` | 95.0% | 20.6% (17.3-24.1) | 24.5% (20.9-28.5) | 16.4% (14.0-19.0) | 13.6% (10.4-17.2) | 0 | 0 | 0 | 0 |
-| the same, asked on the sheets of `sheets --turns` | 92.6% | 17.7% (14.6-21.3) | **23.8% (20.1-27.9)** | 13.6% (11.5-16.0) | 12.1% (9.1-15.7) | 0 | 0 | 0 | 0 |
+| `number --turns --joints`, with `surface`, 1.4.0 | 95.0% | 17.3% (14.9-19.9) | 21.5% (18.5-24.5) | 17.3% (14.8-20.0) | 9.3% (7.4-11.5) | 0 | 0 | 0 | 0 |
+| the same, asked on its sheets | 92.0% | **14.6%** (12.4-17.1) | **21.4%** (18.4-24.7) | 14.7% (12.3-17.2) | **8.5%** (6.7-10.5) | 0 | 0 | 0 | 0 |
+| without `--joints`: 1.3.0 | 95.0% | 22.1% (18.8-25.8) | 26.0% (22.4-30.0) | 18.0% (15.5-20.7) | 15.2% (11.9-18.9) | 0 | 0 | 0 | 0 |
+| the same, asked on its sheets | 92.4% | 19.0% (15.8-22.7) | 25.2% (21.4-29.3) | 15.0% (12.7-17.5) | 13.6% (10.4-17.3) | 0 | 0 | 0 | 0 |
+| `number --turns`, with `surface`, 1.2.0 | 95.0% | 20.6% (17.3-24.1) | 24.5% (20.9-28.5) | 16.4% (14.0-19.0) | 13.6% (10.4-17.2) | 0 | 0 | 0 | 0 |
+| that one, asked on the sheets of `sheets --turns` | 92.6% | 17.7% (14.6-21.3) | 23.8% (20.1-27.9) | 13.6% (11.5-16.0) | 12.1% (9.1-15.7) | 0 | 0 | 0 | 0 |
 | `number`, with `surface` | 95.0% | 54.7% (47.7-61.8) | 57.0% (50.2-63.7) | 52.8% | 52.0% | 0 | -1 | -2 | -3 |
-| scrollturns 0.1.0, on its sheets | 90.9% | **16.7%** (13.6-20.4) | 24.3% (20.6-28.5) | **12.4%** (10.3-14.8) | **11.4%** (8.4-15.1) | 0 | 0 | 0 | 0 |
+| scrollturns 0.1.0, on its sheets | 90.9% | 16.7% (13.6-20.4) | 24.3% (20.6-28.5) | **12.4%** (10.3-14.8) | 11.4% (8.4-15.1) | 0 | 0 | 0 | 0 |
 | Forrest's unwrap of 24 December | 90.1% | 48.7% (42.0-55.5) | 53.8% (47.5-60.1) | 46.9% | 47.7% | 0 | -1 | -1 | -2 |
 | Forrest's unwrap of 29 December | 89.4% | 72.3% (65.3-78.9) | 75.3% (68.9-81.2) | 75.8% | 70.9% | 0, from 24 on -1 | -3 | -4 | -5 |
 | sheetwalk 1.1.0 | 76.2% | 61.5% (55.6-67.5) | 70.7% (66.1-75.3) | 60.3% | 55.7% | 0 | -1 | -2 | -3 |
 
 Where two sheets touch, a mark can lie nearer to the line of the next sheet than to that of its own, and single points come out one turn off with those before and after them right. That is not a lost turn, and the last column of percentages leaves it out: the middle value of
-each point and the ten around it on its fibre. What is left in the rows with `--turns` and in that of scrollturns is mostly in the core, windings 0 to 12, where the marks and every program differ by one turn, and at the very edge.
+each point and the ten around it on its fibre. What is left in the rows of 1.2.0 and 1.3.0 and in that of scrollturns is mostly in the core, windings 0 to 12, where the marks and the programs differ by one turn, and at the very edge. With `--joints` it is the edge alone.
 
-**Why all but one are a turn off in the core.** Between windings 11 and 13 there is one more layer of papyrus than there are turns, all the way around and at every height. From one mark to the one a turn further out there is twice as much papyrus as anywhere else in the core
+**Why all but one were a turn off in the core.** Between windings 11 and 13 there is one more layer of papyrus than there are turns, all the way around and at every height. From one mark to the one a turn further out there is twice as much papyrus as anywhere else in the core
 (the brightness of the scan above that of air, summed up on the way: 1,800 to 2,200, and 900 to 1,100 from winding 5 to 10 and from 14 to 20), also between two marks on one and the same fibre (three fibres, followed by three people). So the marks are right, and what the
-programs count there is not a turn. It looks like a join: where two sheets of papyrus were glued together, one lies over the other for two or three centimetres, and a turn is not longer than that there.
+programs count there is not a turn. It is a joint: where two sheets of papyrus were glued together, one lies over the other for a centimetre, half a turn at that radius; and over the other half the sheet that begins there has come apart into its two layers, so that the line too many goes on. [The fibres show it](#where-the-scroll-was-glued).
 
-**The first two rows are not blind.** The settings of `--turns` were chosen on slices 1792-4608 of this scroll, looking at these fibres, and that it is not asked in the core, on all of it.
-Outside those slices 19.9% (16.8-23.6) of the points with a number are off in the first row and 24.3% of all; scrollturns 15.6% and 23.5%. 
+**The rows with `--turns` are not blind.** The settings of `--turns` were chosen on slices 1792-4608 of this scroll, looking at these fibres, and that it is not asked in the core, on all of it.
+Outside those slices 19.9% (16.8-23.6) of the points with a number are off in the row of 1.2.0 and 24.3% of all; scrollturns 15.6% and 23.5%. 
 
 **The slice in [results.md](results.md)** is slice 1440, with the 1,038 anchors that are at most 100 slices away, and for every program the one shift that is free for the whole scroll. On their turn are 84.2% of them with `--turns` and 37.0% without, 82.9% in scrollturns, 42.7% and
-27.1% in Forrest's two unwraps, 25.0% in sheetwalk. Of the 621 from winding 40 outwards: 89.5% and 10.0%, 87.1%, 20.3% and 0.3%, 9.0%. The first row is asked on its surfaces there, not on its numbers. It is one of the heights with the most anchors on the outer turns
+27.1% in Forrest's two unwraps, 25.0% in sheetwalk. Of the 621 from winding 40 outwards: 89.5% and 10.0%, 87.1%, 20.3% and 0.3%, 9.0%. `--turns` is asked on its surfaces there, not on its numbers. It is one of the heights with the most anchors on the outer turns
 (638 at most, at slice 1500).
 
 **The 22 fibres that the team holds out were read once for this table, at the end,** with the finished count, windings 6.4 to 62.5:
@@ -64,6 +68,79 @@ Outside those slices 19.9% (16.8-23.6) of the points with a number are off in th
 
 The network that `--turns` asks has most likely learnt from fibres of this scroll: the settings in its checkpoint name a set `s3_sd2_traced`, and Scroll 3 is PHerc. 332.
 That goes for scrollturns and for Forrest's unwraps too, which ask the same network.
+
+### Where the scroll was glued
+
+`number --joints`, asked with `bench/known.py`. The marks are the anchors of the team, 20,930 points on 172 fibres that people followed through PHerc. 332; the program was not told about any of them. A point is wrong as in the last column of percentages above: half a winding off or more, by the middle value of the eleven around it on its fibre, with one shift for the whole scroll free. 74 of the fibres stand upright. Those are in the back of their sheet, and where the papyrus is pressed together the back is nearer to the face of the next sheet than to that of its own; so their points are asked four voxels further in. (`bench/anchors.py`, in the table above, asks every point for the nearest line, as scrollturns does, and finds more of them wrong in every program.)
+
+| | points on a wrong wrap | winding 0-12 | 12-30 | 30-54 | 54-70 | of every fibre | fibres with more than half of their points wrong |
+|---|---|---|---|---|---|---|---|
+| `number --turns` (1.3.0) | 12.0% | 92.6% | 3.8% | 2.4% | 22.7% | 20.5% | 31 of 172 |
+| ... and `--joints` | **5.4%** | **4.2%** | 1.5% | 1.9% | 22.4% | **10.8%** | **13** |
+
+**All the programs, asked the same way.** `bench/anchors.py`, with the points of the upright fibres moved those four voxels for everybody; 90% intervals over the fibres:
+
+| points half a winding off or more | with a number | of those | of all points | from winding 12 outwards | each point with the ten around it | the same, from winding 12 outwards | whole turns off, as a rule, in windings 0-7 | 56-63 |
+|---|---|---|---|---|---|---|---|---|
+| AxWraps 1.4.0, with `--joints` | 96.2% | 11.4% (9.8-13.1) | **14.8%** (12.9-16.8) | 11.5% (9.9-13.4) | **5.4%** (4.0-7.0) | 5.5% (4.0-7.1) | **0** (95%) | 0 (72%) |
+| AxWraps 1.3.0 | 96.2% | 17.3% (14.3-20.7) | 20.4% (17.2-24.0) | 12.4% (10.7-14.4) | 12.0% (8.9-15.5) | 6.6% (4.9-8.5) | -1 (94%) | 0 (72%) |
+| scrollturns 0.1.0, on its sheets | 92.4% | **10.9%** (8.2-14.1) | 17.7% (14.7-21.2) | **6.1%** (5.1-7.3) | 7.1% (4.4-10.3) | **2.0%** (1.1-3.0) | -1 (65%) | 0 (91%) |
+| Forrest's unwrap of 24 December | 91.7% | 48.5% (41.4-55.8) | 52.8% (46.2-59.5) | 46.5% (39.1-53.9) | 47.5% (40.0-55.2) | 45.1% (37.4-53.0) | -1 (85%) | -2 (54%) |
+| his unwrap of 29 December | 91.1% | 72.1% (64.9-78.8) | 74.6% (68.1-80.6) | 76.1% (68.8-82.7) | 70.4% (62.5-77.6) | 74.7% (66.8-82.0) | 0 (89%) | -5 (45%) |
+| sheetwalk 1.1.0 | 76.8% | 60.7% (54.8-66.8) | 69.8% (65.1-74.5) | 59.2% (52.9-65.7) | 54.1% (47.0-61.5) | 51.7% (44.1-59.5) | -1 (78%) | -3 (50%) |
+
+On the whole AxWraps and scrollturns are level within their margins (scrollturns has 1.7 points of every 100 more wrong, with a margin from 1.3 fewer to 5.3 more). In the core it is AxWraps that is right now. From winding 12 outwards scrollturns is ahead (3.5 fewer, 1.8 to 5.3), and more than a third of what we have wrong there is one corner at the lower end of the scroll, windings 56 to 62, where the papyrus is broken and a sheet is missing under the outer ones: our numbers are one too low in it.
+
+**Its sheets.** `sheets --turns` from that count, the whole scroll: 1,927 cm², and 1,939 before, as the core has a turn less. The same lines, fibres and patches as in the tables below, and 90% intervals of the difference:
+
+| | before (1.3.0) | with `--joints` | difference |
+|---|---|---|---|
+| points of the 172 fibres within 4 voxels of the sheet of their own turn (`bench/held.py`) | 83.7% | 83.9% | +0.3 (-0.1 to +0.6) |
+| the same, of the 51 lines | 92.8% | 92.8% | 0.0 (0.0 to +0.1) |
+| points of the 172 fibres on the sheet of a wrong turn, each with the ten around it (`bench/anchors.py`) | 13.6% | **8.5%** | -5.1 (-8.3 to -2.5) |
+| the team's benchmark (`bench/team332.py`): the 51 lines within 1/4 winding | 79.5% | 79.6% | 0.0 (-0.1 to +0.1) |
+| its held-out patches, area on one winding | **81.0%** | 80.2% | -0.7 (-1.5 to -0.1) |
+| its held-out fibres, points on a wrong winding, mean of the fibres | 15.4% | 11.8% | -3.6 (-11.7 to +0.8) |
+| ... of all their points | 12.5% | 8.8% | -3.7 (-11.4 to +0.6) |
+
+So the sheets stay where they were and more of them carry the right number. The patches lose a little: that is real, and why is not known.
+
+**How it was made.** The rule was worked out on this joint, looking at the fibres of the core. Eleven forms of it were tried (a quarter or a third of the usual back instead of half; the papyrus at the line or at each depth as the measure; with and without completing a turn). Nine of them leave between 2 and 8 of every 100 points in windings 0 to 12 wrong, and the other two 19 and 30; this one, which leaves 4, was not the best of them: it is the plainest, and the one that also got an invented scroll right whatever the settings. What did not do: to tie the two lines to one turn instead of leaving them alone (41 to 75 of every 100 stayed wrong, and other turns were lost); to go by a fixed amount of back instead of comparing with what is around (18); and to ask the whole scroll and not only the core, which did harm at the outer edge, where the papyrus hangs loose (windings 54 to 70: 23% wrong before, 47% after).
+
+**It has to see the fibres, and it can tell when it does not.** In the core of Scroll 1 (PHerc. Paris 4, slices 7000 to 11400 of the published prediction, 42 mm high, the 32 turns shorter than 45 mm) the rule does harm. People counted 576 steps from sheet to sheet there; without it 557 of them come out the same, and with it 544: it takes out one turn that is there, some 600 voxels from the axis, so that of any two points of a group that they counted 98.3% (96.9-99.3) are right without it and 59.4% (56.1-64.9) with it. What it sees says so itself: 52 of every 100 places there seem to have no back or no face, and 47 in the usual turn. Joints cannot be so many: one takes up less than a tenth of a sheet. So where in most turns more than a quarter of the places are like that, nothing is changed. In that core this stops it; in PHerc. 332, where it is 7 of 100 in the usual turn, it does not. (The quarter was set with these two scrolls in view.)
+
+**Two more scrolls, with nothing set on them.** In PHerc. 139 and PHerc. 1451 people of the team followed fibres through the core as well. These lines carry no winding numbers; but a fibre stays on its sheet, so with the angle taken off all of it has one number, and a program is right on it where it is within half a winding of the middle value of the line (`bench/fibres.py`; 90% intervals over the lines, the two counts compared line by line).
+
+| | without the rule | with it | difference |
+|---|---|---|---|
+| PHerc. 1451, slices 3600-8600 (48 mm), 2 cm around the axis: points on 350 lines | 70.4% | 70.7% | +0.3 (-0.4 to +0.9) |
+| its 14 lines longer than 60 mm | 75.8% | 76.6% | +0.8 (-0.7 to +2.5) |
+| one full turn along a line is one winding, on the 10 lines that go around | 55.9% | 48.7% | -7.0 (-18.4 to 0.0) |
+| PHerc. 139, slices 14400-18600 (40 mm), 2 cm around the axis: points on 213 lines, **with the brake taken off** | 76.8% | 74.5% | -2.3 (-4.0 to -0.8) |
+
+In PHerc. 1451, where 8 of 100 places in the usual turn have no back or no face, the rule is not stopped and changes little; what it does on the few lines that go all the way around is, if anything, for the worse. In PHerc. 139 half of all places look like that, and the program stops by itself, rightly. So the rule has put one core right, leaves two alone, and is of no use in a fourth. That is why it has to be asked for.
+
+**And it needs the height of a scroll.** In a slab of Scroll 1 a thousand slices high, one centimetre, a gap between two fibres looks like a joint, and the rule took turns out of the core there, too. So below 25 mm nothing is changed, and the other numbers on this page, which are of such slabs, stay as they are.
+
+AndreasHad has published [a list of joints](https://huggingface.co/datasets/andreashad/kollema-windings) of five scrolls, from the places where people stopped following a fibre because its sheet ends: 10 to 14 mm wide, on sheets of 17 to 18 cm. This one is in it (number 30 of PHerc. 332). The others of that scroll lie further out, where the marks run over both layers as over one thick sheet, and do not disturb the count.
+
+### With some windings given
+
+`number --known`, without `--joints`, and `bench/known.py`, which says which fibres to give and asks the others.
+
+| | points on a wrong wrap | winding 0-12 | 12-30 | 30-54 | 54-70 | of every fibre | fibres with more than half of their points wrong |
+|---|---|---|---|---|---|---|---|
+| no marks: all 172 asked | 12.0% | 92.6% | 3.8% | 2.4% | 22.7% | 20.5% | 31 of 172 |
+| four fifths given, the others asked: the five parts together | 3.7% | 0.0% | 1.2% | 2.4% | 13.4% | 6.4% | **5 of 172** |
+| nine fibres given, 163 asked: before | 11.4% | 91.0% | 4.1% | 2.4% | 21.6% | 20.4% | 29 of 163 |
+| ... and after | 3.5% | 0.0% | 1.3% | 2.3% | 12.4% | 7.2% | **6 of 163** |
+| all given, and asked again | 0.4% | 0.0% | 0.0% | 0.3% | 1.3% | 1.1% | 1 of 172 |
+
+The five parts are drawn at random (seed 0): each time four fifths of the fibres are given and the others are asked. The nine are the fibres with most points in each ninth of the windings. The weights, ten for a mark and 0.3 for what it says about its wrap, were set on this scroll, looking at the first of the five parts and at the nine fibres. In another scroll this was not measured yet.
+
+What a mark says about the rest of its wrap is what makes a few of them enough. Without it, with the nine fibres the core stays as wrong as it was (90 of every 100 points in windings 0 to 12; 9.9% of all points, and 23 fibres); with four fifths of all the fibres there are marks nearly everywhere, and it makes no difference (3.6%, and 7 fibres).
+
+TurnLinks [did this first](https://github.com/marttibot/turnlinks-data), with our sheets of version 1.2.0 and the same fibres, in five parts as well: 21 of the 172 on a wrong wrap, and 4 afterwards, also with nine fibres. It asks the surfaces and we ask the numbers of the lines, so the two cannot be put side by side.
 
 ### The surfaces: how much of a hand-drawn line they hold
 

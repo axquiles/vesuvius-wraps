@@ -31,7 +31,7 @@ def _block(origin):
         try:
             with np.load(f) as z:
                 return {k: z[k] for k in FIELDS} if "K" in z.files else None
-        except FileNotFoundError:
+        except (FileNotFoundError, PermissionError):  # the second: Windows, while another process is putting it there
             pass
     r = patches.block(_worker["volume"], origin, _worker["threshold"])
     if f is not None:
@@ -185,11 +185,12 @@ class Wraps:
 
     @classmethod
     def compute(cls, volume, axis=None, z=None, y=None, x=None, sense=None, flat=False, processes=6, threshold=0, cache=CACHE, log=print, directions=None,
-                turns=None, scan=None) -> "Wraps":
+                turns=None, scan=None, known=None, joints=None) -> "Wraps":
         """Number the region (z0, z1), (y0, y1), (x0, x1); default: everything, or what has been marked of it (``surface``). Without an ``axis`` it is found. ``flat``: the piece is a
         stack of layers that never goes round. ``directions``: the ``*.lasagna.json`` of the direction maps of the scan (default: the published
         ones when there are any; "": do without). ``turns``: a file for the answers of a second network that counts
-        (``turns.py``); it looks at the ``scan`` (default: the published one that the surface prediction was made on)."""
+        (``turns.py``); it looks at the ``scan`` (default: the published one that the surface prediction was made on). ``joints``: a file for what is seen in that scan of the fibres behind every line of the core; where they say
+        that two lines beside each other are not a turn apart, it is numbered again without that (``joints.py``). ``known``: numbers that people gave (``known.together``)."""
         from .surface import marked
         shape = open_volume(volume).shape
         all_of_it = marked(cls._path(volume)) or [(0, n) for n in shape]
@@ -215,7 +216,25 @@ class Wraps:
                 out = outside(cls.solved(d, axis, sense, volume, threshold, log, None, directions))
                 some = {k: s & out for k, s in some.items()}
             more = counted(d, ask(d, scan, turns, some, log=log), most=MOST if own else np.inf, log=log)
+        d = cls._directed(d, axis, volume, directions, log) if known is not None or joints else d
         w = cls.solved(d, axis, sense, volume, threshold, log, more, directions)
+        if joints and not flat:
+            from .joints import apart, look, microns
+            from .surface import scan_for
+            scan = scan_for(getattr(volume, "path", volume), scan)
+            less = apart(w, d, look(w, scan, joints, microns(scan), log), microns(scan), log)
+            if less is not None:
+                log("everything again, without that")
+                d = less
+                w = cls.solved(d, axis, w.sense, volume, threshold, log, more, directions)
+        if known is not None:
+            from .known import relations as said, report
+            marks = said(w, known, log, processes)
+            if marks is not None:
+                log("everything again, with the marks")
+                more = marks if more is None else tuple(np.concatenate(q) for q in zip(more, marks))
+                w = cls.solved(d, axis, w.sense, volume, threshold, log, more, directions)
+            report(w, known, log, processes)
         w.flat = flat
         return w
 

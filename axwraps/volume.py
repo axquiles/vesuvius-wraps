@@ -156,7 +156,7 @@ class Volume:
             return None
         try:
             return (self.cache / str(k[0]) / f"{k[1]}_{k[2]}").read_bytes()
-        except FileNotFoundError:
+        except (FileNotFoundError, PermissionError):  # Windows refuses a file that another process is just putting in its place: then it is fetched once more
             return None
 
     def _keep(self, k, data: bytes):

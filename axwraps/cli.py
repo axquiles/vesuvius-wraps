@@ -7,6 +7,8 @@ from pathlib import Path
 
 from . import __version__
 
+DEVICES = {"con", "prn", "aux", "nul", *(f"{k}{n}" for k in ("com", "lpt") for n in range(1, 10))}  # on Windows
+
 
 def _surface(a):
     from .volume import published_surface
@@ -49,6 +51,8 @@ def main(argv=None):
     q.add_argument("--quick", action="store_true", help="from the published surface prediction and without the networks, also when there is a graphics card")
     q.add_argument("--flat", action="store_true", help="it is no scroll but a piece whose layers lie flat on each other and never go round")
     q.add_argument("--mesh-scale", type=float, help="multiplies the coordinates of the sheets (default: what brings them to the scan at full resolution, as VC3D wants it)")
+    q.add_argument("--joints", action="store_true", help="find where the scroll was glued, in the core, and do not count the layer too many, as number does with --joints. Not by itself, because it needs a scan in which the fibres are seen well")
+    q.add_argument("--known", nargs="+", metavar="FILE", help="windings that people gave, as for number. In a folder that is done already, with this or with --joints only the numbers, the sheets and the picture are made again, next to the first ones")
     q.add_argument("--processes", type=int, default=6)
     q = s.add_parser("surface", help="mark the sheets of a scan here, with a network that finds more of them than the published predictions do (graphics card)")
     q.add_argument("--scroll", help="a scroll of the open data bucket: the scan its published prediction was made on")
@@ -77,7 +81,11 @@ def main(argv=None):
     q.add_argument("--no-directions", action="store_true", help="do without them")
     q.add_argument("--turns", metavar="FILE", help="outside of the core, ask a second network too, the team's winding surface model, how many turns there are, and keep what it says in this file (npz): "
                    "where the sheets are nearer to each other than 10.5 voxels and, from a published surface prediction, also where they have room. It takes a graphics card, and 1.2 GB the first time")
-    q.add_argument("--scan", help="for --turns, when the scan is not a published one: path or URL of the level of the zarr volume that the surface prediction was made on")
+    q.add_argument("--joints", metavar="FILE", help="find where the scroll was glued, in the core, and do not count the layer too many: the fibres of the papyrus tell, because no back is seen between two lines there. "
+                   "Everything is numbered again without those places. What is seen is kept in this file (npz). It takes a graphics card")
+    q.add_argument("--scan", help="for --turns and --joints, when the scan is not a published one: path or URL of the level of the zarr volume that the surface prediction was made on")
+    q.add_argument("--known", nargs="+", metavar="FILE", help="windings that people gave, of a few places or of many: point collections of VC3D, the anchors of a spiral dataset, or text (z y x winding). "
+                   "Everything is solved again with them; FILE*0.25 when they are in voxels of the whole scan")
     q.add_argument("--processes", type=int, default=6)
     q = s.add_parser("join", help="solve this count and others of the same scroll together")
     q.add_argument("wraps")
@@ -142,6 +150,8 @@ def main(argv=None):
     q.add_argument("--numbers", type=int, default=0, help="write the numbers every so many voxels")
     q.add_argument("--side-by-side", action="store_true")
     a = p.parse_args(argv)
+    if sys.platform == "win32" and Path(str(getattr(a, "out", ""))).name.split(".")[0].lower() in DEVICES:
+        raise SystemExit(f"{a.out}: on Windows that is the name of a device, and what is written there is lost: give another one")
 
     if a.do == "surface":
         from .surface import mark, scan_of
@@ -151,7 +161,7 @@ def main(argv=None):
         return
     if a.do == "unroll":
         from .unroll import unroll
-        unroll(a.source, a.folder, a.volume or "", a.z, a.quick, a.mesh_scale, a.processes, flat=a.flat)
+        unroll(a.source, a.folder, a.volume or "", a.z, a.quick, a.mesh_scale, a.processes, flat=a.flat, known=a.known or (), joints=a.joints)
         return
     if a.do == "picture":
         from .picture import picture
@@ -173,9 +183,12 @@ def main(argv=None):
         q.save(a.out)
         print(f"{a.out}: {len(q.z)} points")
     elif a.do == "number":
-        f = _surface(a)
+        f, known = _surface(a), None
+        if a.known:
+            from .known import together
+            known = together(a.known)
         w = Wraps.compute(f, _axis(a, f), a.z, a.y, a.x, sense=a.sense, flat=a.flat, processes=a.processes, threshold=a.threshold,
-                          directions="" if a.no_directions else a.directions, turns=a.turns, scan=a.scan)
+                          directions="" if a.no_directions else a.directions, turns=a.turns, scan=a.scan, known=known, joints=a.joints)
         w.save(a.out)
         print(f"{a.out}: {len(w.K)} patches, wraps {w.wrap[w.main].min()} to {w.wrap[w.main].max()}")
     elif a.do == "join":

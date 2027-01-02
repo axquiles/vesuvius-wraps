@@ -13,9 +13,9 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import linprog
 from scipy.sparse import bmat, csr_matrix, identity
 from scipy.spatial import cKDTree
-from synthetic import crushed, directions, spiral, stack, to_zarr
+from synthetic import crushed, directions, glued, spiral, stack, to_zarr
 
-from axwraps import Axis, Wraps, cli, export, frame, gaps, grain, levels, passes, patches, sheets, solve, surface, tifxyz, turns, unroll, volume
+from axwraps import Axis, Wraps, cli, export, frame, gaps, grain, joints, known, levels, passes, patches, sheets, solve, surface, tifxyz, turns, unroll, volume
 from axwraps.axis import _Core, bends, estimate, through
 from axwraps.check import check
 from axwraps.join import join
@@ -582,6 +582,103 @@ def test_join_reads_other_kinds_of_count(tmp_path):
     assert right(both, truth, both.main) > 0.97
 
 
+def on_wraps(w, truth, wraps, angles, heights=(96, 160)):
+    """Places on the lines of these wraps, between two directions (degrees), at half the height; in the order of the wraps and of the directions."""
+    a, n = np.degrees(angle_of(w.centre, w.axis)), truth(w.centre)
+    s = np.flatnonzero(w.main & np.isin(n, wraps) & (a > angles[0]) & (a < angles[1]) & (w.centre[:, 0] > heights[0]) & (w.centre[:, 0] < heights[1]))
+    s = s[np.lexsort((a[s], n[s]))]
+    return w.centre[s].astype(float), n[s], np.radians(a[s])
+
+
+@pytest.mark.parametrize("sense", [1, -1])
+@pytest.mark.parametrize("extra", [False, True])
+def test_marks_at_one_height_correct_the_count_at_all_heights(tmp_path, sense, extra):
+    """A whole turn is missing in the prediction, or there is one too many. People have counted it in a few places, all of them at half the height."""
+    vol, axis, truth = spiral(sense=sense)
+    if extra:  # from the 8th on there is one wrap less than it looks: the 7th and the 8th are two sheets that were glued together
+        real = lambda p: truth(p) - (truth(p) > 7)
+    else:
+        real, p = truth, np.argwhere(vol)
+        vol[tuple(p[truth(p) == 8].T)] = 0
+    w = Wraps.compute(ArrayVolume(vol), axis, processes=1, cache=None, log=quiet)
+    far = w.main & ((truth(w.centre) < 5) | (truth(w.centre) > 11))  # on which of the wraps between the marks the one too many is, or the missing one, nobody has said
+    assert right(w, real, far) < 0.8
+    point = lambda p, n=None: {"p": p[::-1].tolist(), "creation_time": 0, "wind_a": n}
+    # along a line across the sheets, as people count in VC3D; the numbers begin anywhere
+    p, n, _ = on_wraps(w, truth, (3, 4, 5, 11, 12, 13), (30, 50), (128, 160))
+    lines = {"vc_pointcollections_json_version": "1", "collections": {"7": {"name": "counted", "metadata": {"winding_is_absolute": False}, "points": {str(k): point(q, float(m) + 40) for k, (q, m) in enumerate(zip(p, real(p)))}}}}
+    (tmp_path / "relative_windings.json").write_text(json.dumps(lines))
+    # two fibres, with the winding counted from the core, that grows evenly around the axis
+    r = []
+    for k, wrap in enumerate((4, 12)):
+        p, n, a = on_wraps(w, truth, (wrap,), (-70, 50))
+        r += [dict(source_fiber=f"fibre {k}", src_index=i, p=q[::-1].tolist(), w_cont=100 + float(m) + sense * b / (2 * np.pi)) for i, (q, m, b) in enumerate(zip(p, real(p), a))]
+    (tmp_path / "anchors.json").write_text(json.dumps(r))
+    # by hand, and on a scan four times finer
+    p, n, _ = on_wraps(w, truth, (3, 4, 5, 11, 12, 13), (-65, -45), (128, 160))
+    (tmp_path / "marks.txt").write_text("# z y x winding\n" + "\n".join("{:.1f}, {:.1f}, {:.1f}, {}".format(*(4 * q + 1.5), -m) for q, m in zip(p, real(p))))  # somebody who counts inwards
+    for file in ("relative_windings.json", "anchors.json", "marks.txt*0.25"):
+        said = []
+        k = Wraps.compute(ArrayVolume(vol), axis, processes=1, cache=None, log=said.append, known=known.together([f"{tmp_path / file}"]))
+        assert (k.K == w.K).all() and right(k, real, far) > 0.97, (file, said)
+        for z in (range(0, 64), range(192, 256)):
+            assert right(k, real, far & np.isin(k.centre[:, 0].astype(int), z)) > 0.95, file
+        assert "; 0 of " in said[-1] or "are on another one" not in said[-1]
+    both = known.together([f"{tmp_path / q}" for q in ("relative_windings.json", "anchors.json", "marks.txt*0.25")])
+    assert len(np.unique(both.zero)) == 3 and len(np.unique(both.line)) == 1 + 2 + len(p)  # of those written by hand each stands alone
+    k = Wraps.compute(ArrayVolume(vol), axis, processes=1, cache=None, log=quiet, known=both)
+    assert right(k, real, far) > 0.97
+
+
+def test_marks_that_agree_change_nothing(solved, tmp_path):
+    """And a few wrong ones, between many that are right, are left out and named."""
+    sense, vol, axis, truth, w = solved
+    p, n, a = on_wraps(w, truth, range(2, 14), (-20, 60))
+    (tmp_path / "a.json").write_text(json.dumps([dict(source_fiber=f"{m}", p=q[::-1].tolist(), w_cont=float(m) + sense * b / (2 * np.pi)) for q, m, b in zip(p, n, a)]))
+    marks, said = known.together([tmp_path / "a.json"]), []
+    assert known.relations(w, marks, said.append) is None and "0 of these are on another wrap" in said[0]
+    wrong = marks._replace(n=marks.n + np.where(marks.line == marks.line[0], 1, 0))  # one fibre in twelve has the number of the next wrap
+    off, good = known.report(w, wrong, said.append)
+    assert np.mean(off[good] != 0) < 0.15 and "1 of 12 lines are on another one" in said[1] and len(said) == 3
+
+
+def test_a_fibre_that_stands_up_is_in_the_back_of_its_sheet(solved, tmp_path):
+    """There it is nearer to the face of the next sheet than to that of its own, and still has the number of its own."""
+    sense, vol, axis, truth, w = solved
+    rows = []
+    for m in (5, 8, 11):
+        p, _, a = on_wraps(w, truth, (m,), (29, 31), (20, 236))
+        out = p[:, 1:] - np.stack(axis(p[:, 0])[::-1], 1)
+        p[:, 1:] += 8 * out / np.linalg.norm(out, axis=1, keepdims=True)  # the sheets are 13 voxels apart
+        rows += [dict(source_fiber=f"{m}", src_index=i, p=q[::-1].tolist(), w_cont=m + sense * b / (2 * np.pi)) for i, (q, b) in enumerate(zip(p, a))]
+    (tmp_path / "a.json").write_text(json.dumps(rows))
+    marks, said = known.together([tmp_path / "a.json"]), []
+    on = lambda which: np.mean(truth(w.centre[which]) == np.round(marks.n))
+    assert on(w.at(marks.p)[2]) < 0.1 and on(known.lies_on(w, marks)) > 0.98
+    assert known.relations(w, marks, said.append) is None and "0 of these are on another wrap" in said[0]
+
+
+def test_marks_without_a_number_are_on_one_sheet(tmp_path):
+    """A line that somebody drew along a sheet, across a tear where the count slips."""
+    vol, axis, truth = spiral(holes=0, glued=0, loose=0)
+    (tmp_path / "same.json").write_text(json.dumps({"vc_pointcollections_json_version": "1", "collections": {"1": {"name": "", "metadata": {}, "points": {}}}}))
+    with pytest.raises(SystemExit, match="no mark"):
+        known.read(tmp_path / "same.json")
+    w = Wraps.compute(ArrayVolume(vol), axis, processes=1, cache=None, log=quiet)
+    p, n, a = on_wraps(w, truth, (6,), (-90, 90))
+    (tmp_path / "same.json").write_text(json.dumps({"collections": {"1": {"points": {str(k): {"p": q[::-1].tolist()} for k, q in enumerate(p)}}}}))
+    marks = known.read(tmp_path / "same.json")
+    assert np.isnan(marks.n).all() and known.relations(w, marks, quiet) is None
+    half = Wraps(**{**w.__dict__, "wrap": w.wrap + (angle_of(w.centre, axis) > 0).astype(np.int16)})  # the numbers of half of the scroll, one off
+    off, good, _ = known.differences(half, marks, half.at(marks.p)[2])
+    assert good.mean() > 0.9 and set(np.unique(off[good])) in ({0, 1}, {0, -1})
+    i, j, e, u = known.relations(half, marks, quiet)
+    assert np.isfinite(e).all() and (u > 0).all() and i.max() < len(w.K) and j.max() < len(w.K)
+    (tmp_path / "other.txt").write_text("1 2\n")
+    with pytest.raises(SystemExit, match="every line has to say"):
+        known.read(tmp_path / "other.txt")
+
+
 def test_the_orders_follow_each_other(solved, tmp_path, capsys):
     """``number`` takes what ``surface`` has written, by the name that was given to it, also when more has been added since."""
     sense, vol, axis, truth, _ = solved
@@ -609,6 +706,14 @@ def test_the_orders_follow_each_other(solved, tmp_path, capsys):
     with pytest.raises(SystemExit):
         cli.main(["number"])
     assert "number" in subprocess.run([sys.executable, "-m", "axwraps", "--help"], capture_output=True, text=True).stdout
+
+
+def test_a_name_that_windows_keeps_for_itself(monkeypatch):
+    """What is written to ``con.npz`` is lost there, without an error: it is said before the work begins."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    for name in ("con.npz", "folder/NUL", "Aux.tar.gz"):
+        with pytest.raises(SystemExit, match="name of a device"):
+            cli.main(["number", "--scroll", "PHerc0332", "-o", name])
 
 
 def test_the_scroll_in_one_picture(solved, tmp_path):
@@ -684,10 +789,22 @@ def test_one_order_for_all_of_it(tmp_path, monkeypatch):
     assert len(did) == 5
     with pytest.raises(SystemExit, match="other options"):
         cli.main([*order, "--z", "0", "100"])
+    for _ in range(2):
+        cli.main([*order, "--joints"])                                                        # so low a piece of a scroll says nothing about joints: the count is the same, and no sheet is made again
+    assert did[5:] == ["number"] and not (tmp_path / "all" / "sheets_joints").exists()
+    monkeypatch.setattr(unroll, "_same", lambda *_: False)                                     # had it been another one,
+    cli.main([*order, "--joints"])
+    assert did[6:] == ["sheets", "picture"] and (tmp_path / "all" / "unrolled_joints.jpg").exists()
+    with pytest.raises(SystemExit, match="lie flat"):
+        cli.main([*order, "--flat", "--joints"])
     monkeypatch.setattr(unroll, "published_surface", lambda *_: "https://b/PHerc0332/representations/predictions/surfaces/20251211183505-surface-m7-L2-th0.2.zarr/0")
     for card, most in ((16, ["surface", "number --turns", "sheets --turns", "picture"]), (7.8, ["surface", "number --turns", "sheets --turns", "picture"]), (4, ["number", "sheets", "picture"]), (0, ["number", "sheets", "picture"])):
         todo = unroll.steps("PHerc0332", tmp_path, card=card)
         assert [n + " --turns" * ("--turns" in q) for n, q, _ in todo] == most and todo[-2][1][3:5] == ["--mesh-scale", "4"]
+    for card in (16, 0):
+        todo = unroll.steps("PHerc0332", tmp_path, card=card, joints=True)[-3:]
+        assert ["--joints" in q for _, q, _ in todo] == [True, False, False] and all("_joints" in made for _, _, made in todo) and ("--turns" in todo[0][1]) == (card > 0)
+    assert unroll.steps("PHerc0332", tmp_path, known=["a.json"], joints=True)[-1][2].endswith("unrolled_joints_known.jpg")
     todo = unroll.steps(f"{tmp_path / 'scan.zarr' / '0'}", tmp_path, card=16, flat=True)
     assert [n + " --flat" * ("--flat" in q) for n, q, _ in todo] == ["surface", "number --flat", "sheets", "picture"] and not any("--turns" in q for _, q, _ in todo)
 
@@ -794,6 +911,42 @@ def test_the_fibres_tell_where_a_sheet_was_passed_over(tmp_path):
     assert abs(p[1] - (14 + 2 * 16)) < 3 and 100 < p[0] < 400 and 100 < p[2] < 400
 
 
+@pytest.mark.parametrize("sense", [1, -1])
+def test_the_fibres_tell_where_the_scroll_was_glued(tmp_path, monkeypatch, sense):
+    """One sheet stuck on the next, with a rim that is all face, and the next one come apart: one line more, all the way round. Nobody has marked anything."""
+    vol, scan, axis, looks, truth = glued(sense)
+    monkeypatch.setattr(joints, "MICRONS", 25.0)  # a turn is 2 cm there, as in the core of a real one,
+    monkeypatch.setattr(joints, "HIGH", 2.0)      # but it is a low one
+    w = Wraps.compute(ArrayVolume(vol), axis, processes=1, cache=None, log=quiet)
+    assert right(w, looks, w.main) > 0.95 and right(w, truth, w.main) < 0.8
+    said, file, told, apart = [], tmp_path / "joints.npz", [], joints.apart
+    monkeypatch.setattr(joints, "apart", lambda *a: told.append(a) or apart(*a))
+    k = Wraps.compute(ArrayVolume(vol), axis, processes=1, cache=None, log=said.append, joints=file, scan=scan)
+    assert right(k, truth, k.main) > 0.95, said
+    (first, pairs, eyes, um, _), = told
+    blind = np.cos(angle_of(first.centre[eyes["patch"]], first.axis)) > 0.3                  # no back is seen in two fifths of every turn: so many joints there are not
+    eyes = {**eyes, "wave": np.where(blind[:, None] & (joints.DEPTHS > 1), 0, eyes["wave"]).astype(np.int8)}
+    assert apart(first, pairs, eyes, um, said.append) is None and "nothing is changed" in said[-1], said[-1]
+    with np.load(file) as z:
+        seen = {q: z[q] for q in z.files}
+    assert seen["done"] > 10 and w.main[seen["patch"]].all()
+    n = looks(w.centre[seen["patch"]])
+    deep = lambda s: [seen["wave"][s][:, joints.DEPTHS == q].mean() / 127 for q in (2, 7)]
+    assert deep(n == 3)[0] > 0.5 and deep(n == 3)[1] < -0.5                               # a face, and its back
+    np.savez(file, **{**seen, "done": 3})                                                    # stopped on its way
+    again = joints.look(w, scan, file, 25.0, quiet)
+    assert again["done"] == seen["done"] and (again["wave"] == seen["wave"]).all()
+    with pytest.raises(SystemExit, match="another region"):
+        joints.look(Wraps(**{**w.__dict__, "K": w.K + 1}), scan, file, 25.0, quiet)
+    far = joints.core(w, 50.0)                                                               # where a turn is longer than a few joints, nothing is asked
+    some = joints.look(w, scan, um=50.0, log=quiet)["patch"]
+    assert w.wrap[w.main].min() < far < w.wrap[w.main].max() and len(some) < len(seen["patch"]) and w.wrap[some].max() <= far + 1.5
+    assert joints.core(w, 500.0) is None and joints.apart(w, {}, joints.look(w, scan, um=500.0, log=quiet), 500.0, quiet) is None
+    monkeypatch.setattr(joints, "HIGH", 4.0)                                                  # nor in a slab where a rim cannot be told from a gap between two fibres
+    low = joints.look(w, scan, um=25.0, log=quiet)
+    assert joints.core(w, 25.0) is None and not len(low["patch"]) and joints.apart(w, {}, low, 25.0, said.append) is None and "mm high" in said[-1]
+
+
 def test_surfaces_that_float_between_the_sheets_are_not_judged(tmp_path):
     with pytest.raises(SystemExit, match="nothing is said about these surfaces"):  # four sheets for every three surfaces, shared out evenly: no step has two
         cli.main(_papyrus(tmp_path, np.arange(0, 17, 4 / 3)))
@@ -876,6 +1029,30 @@ def test_a_file_in_use_is_left_for_later(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "unlink", windows)
     _drop(a, b, log=said.append)
     assert a.exists() and not b.exists() and len(said) == 1 and str(a) in said[0]
+
+
+def test_what_another_process_is_just_putting_there_is_made_again(tmp_path, monkeypatch):
+    """Windows does not let anybody read a file at the moment in which it gets its name."""
+    from pathlib import Path
+    from axwraps import region
+    vol = spiral()[0]
+    to_zarr(tmp_path / "scan", vol)
+    v = volume.Volume(str(tmp_path / "scan"))
+    v.cache = tmp_path / "kept"  # as if it came over the network
+    region._start(ArrayVolume(vol), 0, tmp_path / "blocks")
+    first, block = v.box((0, 0, 0), vol.shape), region._block((0, 0, 0))
+    assert (first == vol).all() and any((tmp_path / "kept").iterdir()) and any((tmp_path / "blocks").iterdir())
+    tried = []
+
+    def busy(f, *_, **k):
+        tried.append(str(f))
+        raise PermissionError(13, "in use")
+    read = Path.read_bytes
+    monkeypatch.setattr(Path, "read_bytes", lambda f: busy(f) if "kept" in str(f) else read(f))
+    monkeypatch.setattr(region.np, "load", busy)
+    again = region._block((0, 0, 0))
+    assert (v.box((0, 0, 0), vol.shape) == vol).all() and all((again[k] == q).all() for k, q in block.items())
+    assert any("kept" in q for q in tried) and any("blocks" in q for q in tried)
 
 
 def test_what_compiling_a_network_needs_is_said_once(monkeypatch, tmp_path):
