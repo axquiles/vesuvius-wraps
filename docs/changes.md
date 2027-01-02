@@ -1,5 +1,14 @@
 # What changed
 
+## 1.4.1
+
+*January 2, 2027, 11:18 (Pacific time)*
+
+Two repairs to `--joints`. No number changes.
+
+* **It reads the scan five times as fast** over the internet. It took one cube of 128 voxels after another, and fetched what lies between two cubes again for each of them; now it reads eight blocks at once, of 2 x 2 x 8 cubes each. Behind the core of PHerc. 332 that is 6.2 cubes a second instead of 1.1, on a line of some 200 Mbit/s: a little over twenty minutes instead of two hours for its 8,146 cubes.
+* **What it has seen is used again.** Version 1.4.0 refused to (*"has what was seen in another region, or behind other lines"*), after counting, when a large scroll was stopped there and started again, or when `--known` was added to `--joints` in the same folder. Two counts of a large scroll are not the same to the last line, because the sums of many threads are rounded in another order, and one line more or fewer in the core was enough. Now what was seen is kept line by line, and only what is missing is looked at. A `joints.npz` of 1.4.0 goes on being used.
+
 ## 1.4.0
 
 *January 2, 2027, 09:08 (Pacific time)*

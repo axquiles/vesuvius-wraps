@@ -42,7 +42,8 @@ from .volume import Volume, open_volume
 
 TURN = 2 * np.pi
 DEPTHS = np.arange(-4, 21)     # voxels: from a little inside of the line to the next sheet
-SIDE, REACH = 128, 46          # voxels: the scan is read in cubes, and so far around each
+SIDE, REACH = 128, 46          # voxels: the scan is looked at in cubes, and so far around each
+BLOCK, READS = (2, 2, 8), 8    # so many cubes are read from it in one go, because what is around them overlaps, and so many times at once
 GRID = np.arange(-14, 15, 4)   # a patch is looked at in 8 x 8 points
 FINE, COARSE = 1.0, 6.0        # voxels: what is thinner or thicker than a fibre does not count
 CELL = 0.5                     # mm: a cell of the strip,
@@ -116,33 +117,59 @@ def _behind(cube, centre, normal, depths, grid):
     return (lie - stand) / (lie + stand + 1e-6), v[3].mean(-1)
 
 
+def _cubes(volume, block, parts):
+    """For each of the ``parts`` (patches of one cube, in the order of their ``block``): itself, the first voxel of its cube with what is around it, and the scan there."""
+    first = np.array([block[g[0]] for g in parts])
+    groups = np.split(np.arange(len(parts)), np.flatnonzero(np.diff(first // BLOCK, axis=0).any(1)) + 1)
+
+    def fetch(k):
+        lo = first[k].min(0) * SIDE - REACH
+        v = volume.box(lo, (first[k].max(0) + 1) * SIDE + REACH)
+        return [(parts[i], first[i] * SIDE - REACH, v[tuple(slice(a, a + SIDE + 2 * REACH) for a in first[i] * SIDE - REACH - lo)]) for i in k]
+    with ThreadPoolExecutor(READS) as reads:
+        waiting, n = [reads.submit(fetch, k) for k in groups[:READS + 2]], READS + 2
+        while waiting:
+            yield from waiting.pop(0).result()
+            if n < len(groups):
+                waiting.append(reads.submit(fetch, groups[n]))
+                n += 1
+
+
 def look(w, scan, file=None, um=MICRONS, log=print, at_once=4096) -> dict:
     """What is seen behind every patch of the core: ``patch`` (which one), ``wave`` (at each of ``DEPTHS``, from -127, fibres that stand up, to 127, fibres along the wrap) and ``light``. ``scan``: the level of it that the
-    patches are measured in (path, URL or array). With a ``file`` it is kept there; what is in it is not asked again, and what was stopped goes on."""
+    patches are measured in (path, URL or array). With a ``file`` it is kept there, patch by patch: what is in it is not asked again, also when the numbers are others by now, and what was stopped goes on."""
     import torch
     last = core(w, um)
     patch = np.flatnonzero((w.size > 0) & w.main & (w.wrap + w.sense * angle_of(w.centre, w.axis) / TURN < last + 1)) if last is not None else np.zeros(0, int)  # one turn more, to compare with
-    about = np.array([len(w.K), zlib.crc32(np.ascontiguousarray(w.K)), zlib.crc32(patch.astype(np.int64))])
-    wave, light, done = np.zeros((len(patch), len(DEPTHS)), np.int8), np.zeros((len(patch), len(DEPTHS)), np.uint8), 0
+    about = np.array([len(w.K), zlib.crc32(np.ascontiguousarray(w.K))])
+    seen, had = dict(patch=patch, wave=np.zeros((len(patch), len(DEPTHS)), np.int8), light=np.zeros((len(patch), len(DEPTHS)), np.uint8)), np.zeros(len(patch), bool)
+    before = {k: v[:0] for k, v in seen.items()}
     if file and Path(file).exists():
         with np.load(file) as z:
-            if "about" not in z or (z["about"] != about).any():
+            if "about" not in z or (z["about"][:2] != about).any():
                 raise SystemExit(f"{file} has what was seen in another region, or behind other lines: give the name of a new file")
-            wave, light, done = z["wave"], z["light"], int(z["done"])
-    block = np.floor(w.centre[patch] / SIDE).astype(np.int64)
-    order = np.lexsort(block.T[::-1])
-    parts = np.split(order, np.flatnonzero(np.diff(block[order], axis=0).any(1)) + 1) if len(order) else []
+            before, done = {k: z[k] for k in seen}, z["done"] if "done" in z else None
+        if done is not None:  # 1.4.0 wrote down all of them, and how many cubes had been looked at
+            cube = np.unique(np.floor(w.centre[before["patch"]] / SIDE), axis=0, return_inverse=True)[1].ravel()
+            before = {k: v[cube < done] for k, v in before.items()}
+        had = np.isin(patch, before["patch"])
+        i = np.searchsorted(before["patch"], patch[had])
+        seen["wave"][had], seen["light"][had] = before["wave"][i], before["light"][i]
+    block, new = np.floor(w.centre[patch] / SIDE).astype(np.int64), np.flatnonzero(~had)
+    order = new[np.lexsort((*block[new].T[::-1], *(block[new] // BLOCK).T[::-1]))]
+    todo = np.split(order, np.flatnonzero(np.diff(block[order], axis=0).any(1)) + 1) if len(new) else []
 
     def keep():
-        r = dict(about=about, patch=patch, wave=wave, light=light, done=done)
         if file:
+            others = ~np.isin(before["patch"], patch)  # what was seen behind patches that are not asked now stays
+            r = {k: np.concatenate([before[k][others], v[had]]) for k, v in seen.items()}
+            up = np.argsort(r["patch"])
             part = Path(file).with_suffix(".part.npz")
-            np.savez(part, **r)
+            np.savez(part, about=about, **{k: v[up] for k, v in r.items()})
             part.replace(file)
-        return r
-    todo = parts[done:]
+        return seen
     if len(patch):
-        log(f"the fibres behind {len(patch)} patches are looked at, in {len(todo)} cubes of {SIDE} voxels" + (f" ({done} were done before)" if done else ""))
+        log(f"the fibres behind {len(new)} patches are looked at, in {len(todo)} cubes of {SIDE} voxels" + (f" ({had.sum()} patches were seen before)" if had.any() else ""))
     if not todo:
         return keep()
     card = "cuda" if torch.cuda.is_available() else "cpu"
@@ -151,31 +178,22 @@ def look(w, scan, file=None, um=MICRONS, log=print, at_once=4096) -> dict:
     volume = open_volume(scan) if isinstance(scan, np.ndarray) else Volume(scan, cache=None)
     fine, coarse, depths, grid = _bell(FINE, card), _bell(COARSE, card), *(torch.from_numpy(q.astype(np.float32)).to(card) for q in (DEPTHS, GRID))
 
-    def fetch(g):
-        lo = block[g[0]] * SIDE - REACH
-        return g, lo, volume.box(lo, lo + SIDE + 2 * REACH)
     t0 = said = kept = time.time()
-    with ThreadPoolExecutor(3) as reads, torch.inference_mode():
-        waiting, n = [reads.submit(fetch, g) for g in todo[:6]], 6
-        while waiting:
-            g, lo, v = waiting.pop(0).result()
-            if n < len(todo):
-                waiting.append(reads.submit(fetch, todo[n]))
-                n += 1
+    with torch.inference_mode():
+        for i, (g, lo, v) in enumerate(_cubes(volume, block, todo), 1):
             x = torch.from_numpy(np.ascontiguousarray(v)).to(card).float()[None, None]
             x, q = _smooth(x, fine), _smooth(x, coarse)
             q = (x - q)[0, 0]
             cube = torch.zeros((1, 4, *q.shape), device=card)
             cube[0, 0, 1:-1], cube[0, 1, :, 1:-1], cube[0, 2, :, :, 1:-1], cube[0, 3] = q[2:] - q[:-2], q[:, 2:] - q[:, :-2], q[:, :, 2:] - q[:, :, :-2], x[0, 0]
-            for i in range(0, len(g), at_once):
-                e = g[i:i + at_once]
+            for e in np.split(g, range(at_once, len(g), at_once)):
                 c, m = (torch.from_numpy(a.astype(np.float32)).to(card) for a in (w.centre[patch[e]] - lo, w.normal[patch[e]]))
                 a, b = _behind(cube, c, m, depths, grid)
-                wave[e], light[e] = (127 * a).round().to(torch.int8).cpu().numpy(), b.round().clamp(0, 255).to(torch.uint8).cpu().numpy()
-            done += 1
+                seen["wave"][e], seen["light"][e] = (127 * a).round().to(torch.int8).cpu().numpy(), b.round().clamp(0, 255).to(torch.uint8).cpu().numpy()
+            had[g] = True
             if time.time() - said > 60:
                 said = time.time()
-                log(f"  {done} of {len(parts)} cubes, {said - t0:.0f} s")
+                log(f"  {i} of {len(todo)} cubes, {said - t0:.0f} s")
             if time.time() - kept > 600:
                 keep()
                 kept = time.time()

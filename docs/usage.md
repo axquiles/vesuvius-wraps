@@ -94,7 +94,7 @@ The numbers may begin anywhere, and count outwards or inwards. A mark that lies 
 
 *Where to put them.* Count across the sheets, from the core outwards, at one height. A mark speaks for all of its wrap, up and down the scroll, as far as the next one; on both sides of a place where the count goes wrong there has to be one, and the nearer they are to it, the better it is known where the turn too many, or the missing one, lies.
 
-`unroll --known` leaves what was there and writes `wraps_known.npz`, `gaps_known/`, `sheets_known/` and `unrolled_known.jpg` next to it. What the networks said about the scan is used again. `unroll --joints` does the same, with `_joints` in the names; and where the count comes out as it was, it stops there. On PHerc. 332 that took about as long again as the first time: the scan behind the core is read once more (8,146 cubes of 128 voxels, about one a second over the internet), the count is solved anew, and so are the sheets.
+`unroll --known` leaves what was there and writes `wraps_known.npz`, `gaps_known/`, `sheets_known/` and `unrolled_known.jpg` next to it. What the networks said about the scan is used again. `unroll --joints` does the same, with `_joints` in the names; and where the count comes out as it was, it stops there. On PHerc. 332 that takes nearly as long again as the first time: the scan behind the core is read once more (8,146 cubes of 128 voxels, some 30 GB; six a second over a line of 200 Mbit/s), the count is solved anew, and so are the sheets. What was seen is kept in `joints.npz`, line by line: when it was stopped on its way, or when `--known` is added afterwards, only what is missing is looked at.
 
 ## Limits
 

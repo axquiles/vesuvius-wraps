@@ -6,7 +6,7 @@
 axwraps unroll PHerc0332 folder/
 ```
 
-***Updated to version 1.4.0 on January 2, 2027**, and work goes on. My entry for the monthly prize of December was sent in on the 30th, with version 1.2.0; [what stood here at the end of that month](https://github.com/axquiles/AxWraps/tree/v1.3.0) is version 1.3.0. Since 1.2.0 the sheets end where the papyrus is broken off (1.2.1), the count is better, the fibres show where to look for what is still wrong (1.3.0), and now, when asked, they also find where the scroll was glued, which had been counted as a turn (1.4.0). One argument of that entry did not hold, and [is corrected here](docs/results.md#correction). [Everything that changed](docs/changes.md).*
+***Updated to version 1.4.1 on January 2, 2027**, and work goes on. My entry for the monthly prize of December was sent in on the 30th, with version 1.2.0; [what stood here at the end of that month](https://github.com/axquiles/AxWraps/tree/v1.3.0) is version 1.3.0. Since 1.2.0 the sheets end where the papyrus is broken off (1.2.1), the count is better, the fibres show where to look for what is still wrong (1.3.0), and now, when asked, they also find where the scroll was glued, which had been counted as a turn (1.4.0). One argument of that entry did not hold, and [is corrected here](docs/results.md#correction). [Everything that changed](docs/changes.md).*
 
 **Against the other programs,** at places that people traced, counted or followed by hand. As of 31 December 2026 ([every table](docs/results.md); [where each number comes from, and its margin](docs/measurements.md)):
 
@@ -135,7 +135,7 @@ many paths that go around it. How much each kind of relation is believed was lea
 | [docs/walkthrough.md](docs/walkthrough.md) | a first session, step by step |
 | [docs/method.md](docs/method.md) | how it works, step by step |
 | [docs/measurements.md](docs/measurements.md) | where every number comes from, its margin, and how to repeat it |
-| [docs/changes.md](docs/changes.md) | what is new in 1.4.0, 1.3.0, 1.2.1 and 1.2.0 |
+| [docs/changes.md](docs/changes.md) | what is new in 1.4, 1.3 and 1.2 |
 | [docs/credits.md](docs/credits.md) | data, networks and ideas that come from others, and related programs |
 
 ## Status, licence and credits

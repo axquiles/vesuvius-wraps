@@ -929,13 +929,17 @@ def test_the_fibres_tell_where_the_scroll_was_glued(tmp_path, monkeypatch, sense
     assert apart(first, pairs, eyes, um, said.append) is None and "nothing is changed" in said[-1], said[-1]
     with np.load(file) as z:
         seen = {q: z[q] for q in z.files}
-    assert seen["done"] > 10 and w.main[seen["patch"]].all()
+    assert len(seen["patch"]) > 1000 and w.main[seen["patch"]].all()
     n = looks(w.centre[seen["patch"]])
     deep = lambda s: [seen["wave"][s][:, joints.DEPTHS == q].mean() / 127 for q in (2, 7)]
     assert deep(n == 3)[0] > 0.5 and deep(n == 3)[1] < -0.5                               # a face, and its back
-    np.savez(file, **{**seen, "done": 3})                                                    # stopped on its way
-    again = joints.look(w, scan, file, 25.0, quiet)
-    assert again["done"] == seen["done"] and (again["wave"] == seen["wave"]).all()
+    same = lambda a: all((a[q] == seen[q]).all() for q in ("patch", "wave", "light"))
+    about, half = seen.pop("about"), seen["patch"] % 200 < 100
+    for stopped in (dict(about=about, **{q: v[half] for q, v in seen.items()}), dict(about=[*about, 0], done=3, **seen)):  # on its way, as it is kept now and as 1.4.0 kept it
+        np.savez(file, **stopped)
+        assert same(joints.look(w, scan, file, 25.0, quiet))
+    other = Wraps(**{**w.__dict__, "main": w.main & (np.arange(len(w.main)) % 2 > 0)})      # other numbers, as with windings that people gave: nothing is asked again, and nothing is lost
+    assert (joints.look(other, None, file, 25.0, quiet)["patch"] % 2).all() and same(joints.look(w, None, file, 25.0, quiet))
     with pytest.raises(SystemExit, match="another region"):
         joints.look(Wraps(**{**w.__dict__, "K": w.K + 1}), scan, file, 25.0, quiet)
     far = joints.core(w, 50.0)                                                               # where a turn is longer than a few joints, nothing is asked
